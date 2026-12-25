@@ -21,18 +21,18 @@ K.def('sequence', class extends K.Base {
     const t = this.a('m' + this.visit, 1, K.HOP, this.visit ? 0 : 1, true);
     let y = hh + 12, s = '', rows = '', run;
     this.M.forEach((m, i) => {
-      const a = X(m.a), b = X(m.b), self = a === b, z = 13.5, room = self ? Math.max(gap - 34, W - a - 40 > gap ? gap - 30 : 60) : Math.abs(b - a) - 18, L = this.wrap(`${i + 1}. ${m.label}`, Math.max(74, room), z, 600), lh = L.length * 16;
-      const past = i < this.step, on = i === this.step, c = on ? 'ink' : past ? 'lit' : 'rest', y1 = y + lh + 5;
-      const go = (d, len, tip) => { const j = A.indexOf(m.b); run = K.trace([{ d, len, tip, soft: m.soft, id: j, to: K.boxPts(...box(j), 9), in: [X(m.b), hh] }], t); return run[0]; };
-      let g = on ? K.rect(0, y - 7, W, lh + (self ? 34 : 23), 'var(--panel)', { r: 9 }) : '';
+      const a = X(m.a), b = X(m.b), self = a === b, z = 13.5, room = self ? Math.max(gap - 46, W - a - 46 > gap ? gap - 42 : 60) : Math.abs(b - a) - 18, L = this.wrap(`${i + 1}. ${m.label}`, Math.max(74, room), z, 600), lh = L.length * 16;
+      const past = i < this.step, on = i === this.step, c = on ? 'ink' : past ? 'lit' : 'rest', y1 = y + lh + 8;
+      const go = (e) => { const j = A.indexOf(m.b); run = K.trace([{ ...e, id: j, to: K.boxPts(...box(j), 9), in: [X(m.b), hh] }], t); return run[0]; };
+      let g = on ? K.rect(0, y - 7, W, lh + (self ? 34 : 26), 'var(--panel)', { r: 9 }) : '';
       if (self) {
         const right = a + 40 < W - 40, f = right ? 1 : -1;
-        const d = `M${a},${y + 6}h${f * 24}v18h${-f * 23}`;
-        g += `<path d="${d}" fill="none" style="stroke:${K.col(c)}" stroke-width="${past ? 4 : 2.4}"${m.soft ? ` stroke-dasharray="${K.DASH.join(' ')}"` : ''}/>` + K.arrow(a + f * 1, y + 24, right ? Math.PI : 0, c, past ? 12 : 10) + (on ? go(d, 65, [a + f, y + 24, right ? Math.PI : 0]) : '') + K.T(a + f * 32, y + 14, L, { z, a: right ? 'start' : 'end', w: on ? 700 : 600, lh: 16,  c: on || past ? 'ink' : 'dim' });
+        const d = `M${a},${y + 5}h${f * 28}q${f * 6},0 ${f * 6},6v8q0,6 ${-f * 6},6h${-f * 28}`, e = { d, len: 82.5, tip: [a, y + 25, right ? Math.PI : 0], soft: m.soft };
+        g += K.wire(e, c, past ? 4 : 2.4) + (on ? go(e) : '') + K.T(a + f * 42, y + 15, L, { z, a: right ? 'start' : 'end', w: on ? 700 : 600, lh: 16,  c: on || past ? 'ink' : 'dim' });
         y += Math.max(lh, 28) + 18;
       } else {
-        const f = Math.sign(b - a), ang = f > 0 ? 0 : Math.PI;
-        g += K.T((a + b) / 2, y + lh / 2, L, { a: 'middle', z, w: on ? 700 : 600, lh: 16,  c: on || past ? 'ink' : 'dim' }) + K.line(a, y1, b - f * 5, y1, c, past ? 4 : 2.4, m.soft ? K.DASH.join(' ') : '') + K.arrow(b, y1, ang, c, past ? 12 : 10) + (on ? go(`M${K.r(a)},${K.r(y1)}H${K.r(b)}`, Math.abs(b - a), [b, y1, ang]) : '');
+        const e = { d: `M${K.r(a)},${K.r(y1)}H${K.r(b)}`, len: Math.abs(b - a), tip: [b, y1, b > a ? 0 : Math.PI], soft: m.soft };
+        g += K.T((a + b) / 2, y + lh / 2, L, { a: 'middle', z, w: on ? 700 : 600, lh: 16,  c: on || past ? 'ink' : 'dim' }) + K.wire(e, c, past ? 4 : 2.4) + (on ? go(e) : '');
         y = y1 + 22;
       }
       rows += `<g key="${i}" ${K.btn('g', i, `${m.a} to ${m.b}: ${m.label}`)}>${g}</g>`;

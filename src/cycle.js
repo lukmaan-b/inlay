@@ -27,11 +27,11 @@ K.def('cycle', class extends K.Base {
     const at = (a, r) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
     let s = '';
     S.forEach((q, j) => {
-      const a0 = ((j + 0.5) / n) * 2 * Math.PI, gap = 15 / R, a = (j / n) * 2 * Math.PI + gap * 1.2, b = ((j + 1) / n) * 2 * Math.PI - gap * 1.6, [x0, y0] = at(a, R), [x1, y1] = at(b, R);
-      A[j] = { d: `M${K.r(x0)},${K.r(y0)}A${R},${R} 0 ${b - a > Math.PI ? 1 : 0} 1 ${K.r(x1)},${K.r(y1)}`, len: (b - a) * R, tip: [...at(b + 0.02, R), b + 0.02] };
-      s += `<path d="${A[j].d}" fill="none" style="stroke:var(--rest)" stroke-width="2.4"/>` + K.arrow(...at(b + 0.02, R), b + 0.02, 'rest');
+      const a0 = ((j + 0.5) / n) * 2 * Math.PI, a = (j / n) * 2 * Math.PI + 13 / R, b = ((j + 1) / n) * 2 * Math.PI - 13 / R, [x0, y0] = at(a, R), [x1, y1] = at(b, R);
+      A[j] = { d: `M${K.r(x0)},${K.r(y0)}A${R},${R} 0 ${b - a > Math.PI ? 1 : 0} 1 ${K.r(x1)},${K.r(y1)}`, len: (b - a) * R, tip: [x1, y1, b - 8 / R], back: [x0, y0, a + 8 / R + Math.PI] };
+      s += K.wire(A[j], 'rest');
     });
-    const dot = (j) => K.ovalPts(...at((j / n) * 2 * Math.PI, R), 13), hops = Array.from({ length: M }, (_, k) => { const a = (from + (back ? -k : k) + n) % n, b = (a + (back ? n - 1 : 1)) % n, e = A[back ? b : a], mid = at(((back ? b : a) + 0.5) / n * 2 * Math.PI, R); return { ...e, rev: back, id: b, to: dot(b), in: mid }; }), run = this.st.t != null ? ['', '', {}] : M ? K.trace(hops, p, true) : ['', K.ring(dot(i), [cx, cy]), { [i]: 1 }];
+    const dot = (j) => K.ovalPts(...at((j / n) * 2 * Math.PI, R), 13), hops = Array.from({ length: M }, (_, k) => { const a = (from + (back ? -k : k) + n) % n, b = (a + (back ? n - 1 : 1)) % n, e = A[back ? b : a], mid = at(((back ? b : a) + 0.5) / n * 2 * Math.PI, R); return { ...e, rev: back, tip: back ? e.back : e.tip, id: b, to: dot(b), in: mid }; }), run = this.st.t != null ? ['', '', {}] : M ? K.trace(hops, p, true) : ['', K.ring(dot(i), [cx, cy]), { [i]: 1 }];
     s += `<g>${run[0]}</g>`;
     S.forEach((q, j) => {
       const a = (j / n) * 2 * Math.PI, [x, y] = at(a, R), tw = Math.max(...labs[j].map((l) => this.tw(l, 14, 800))), sn = Math.sin(a), ly = at(a, R + 24)[1], lx = Math.abs(sn) < 0.3 ? at(a, R + 24)[0] : sn > 0 ? Math.min(at(a, R + 24)[0], W - tw) : Math.max(at(a, R + 24)[0], tw), on = j === i, c = q.color || 'ink', sx = Math.sin(a), an = Math.abs(sx) < 0.3 ? 'middle' : sx > 0 ? 'start' : 'end', dy = Math.abs(sx) < 0.3 ? (Math.cos(a) > 0 ? -1 : 1) * (labs[j].length * 8 + (on ? 2 : 0)) : 0;

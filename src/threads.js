@@ -61,7 +61,7 @@ K.def('threads', class extends K.Base {
       if (uses) {
         // a write goes to the shared value, a read comes from it
         const [a, b] = q.wrote ? [near, far] : [far, near], ang = (b > a ? 0 : Math.PI), e = `M${K.r(a)},${mid}H${K.r(b)}`;
-        s += `<path d="${e}" fill="none" style="stroke:var(--rest)" stroke-width="2.4"/>` + K.arrow(b, mid, ang, 'rest');
+        s += K.wire({ d: e, len: Math.abs(b - a), tip: [b, mid, ang] }, 'rest');
         if (j === last && this.visit) { const g = K.trace([{ d: e, len: Math.abs(b - a), tip: [b, mid, ang], in: [b, mid], id: 'x', to: q.wrote ? K.boxPts(sx, mid - sh / 2, sw, sh, 9) : K.boxPts(x, y, tw, BH, 9) }], t); lit += g[0]; over += g[1]; act = g[2].x || 0; }
         s += `<g key="s${j}">` + cell(mid - sh / 2, q.mem, was, q.wrote ? K.act(act) : 'var(--box)') + '</g>';
       }

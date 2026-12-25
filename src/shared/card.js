@@ -11,6 +11,9 @@ K.card = (p, { title, sub, hue, rows, act = 0 }) => {
 };
 // A path through points, level at both ends, and its length
 K.curve = (p) => {
+  // the last stretch is level, so that the arrowhead sits straight on it
+  const [y, z] = p.slice(-2), f = Math.sign(z[0] - y[0]);
+  if (Math.abs(z[0] - y[0]) > 44) p = [...p.slice(0, -1), [z[0] - f * 22, z[1]], z];
   let d = `M${p[0].map(K.r)}`, len = 0;
   for (let j = 1; j < p.length; j++) {
     const [a, b] = [p[j - 1], p[j]], m = (a[0] + b[0]) / 2;

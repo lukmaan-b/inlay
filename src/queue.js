@@ -46,7 +46,7 @@ K.def('queue', class extends K.Base {
     o += K.rect(0, 26, qw, WH, full ? K.tint('red', 18) : 'var(--panel)', { r: 9 });
     shown.forEach((j, i) => { const col = Math.floor(i / rows), row = i % rows; const x = this.a('x' + j.id, qw - 12 - col * cell, K.MOVE, 0), y = this.a('y' + j.id, 26 + 16 + row * ((WH - 32) / (rows - 1)), K.MOVE); o += `<circle cx="${K.r(x)}" cy="${K.r(y)}" r="${r}" style="fill:var(--gray)"/>`; });
     if (s.q.length > fit) o += K.T(qw, 9, `+${s.q.length - shown.length} not shown`, { z: 13, a: 'end', c: 'dim' });
-    o += K.line(qw + 6, cy, x1 - 12, cy, 'rest', 2.4) + K.arrow(x1 - 6, cy, 0, 'rest');
+    o += K.wire({ d: `M${K.r(qw + 5)},${cy}H${K.r(x1)}`, len: x1 - qw - 5, tip: [x1, cy, 0] }, 'rest');
     const gap = (WH - bh * s.w) / Math.max(1, s.w);
     for (let i = 0; i < s.w; i++) { const y = 26 + gap / 2 + i * (bh + gap), b = s.busy[i]; o += K.rect(x1, y, bw, bh, 'var(--box)', { r: 4 }) + (b ? K.rect(x1, y, bw * Math.min(1, b.p), bh, 'color-mix(in srgb,var(--lit) 45%,var(--bg))', { r: 4 }) : '') + (bh > 15 ? K.T(x1 + bw / 2, y + bh / 2, b ? 'working' : 'idle', { a: 'middle', z: 13, c: b ? 'ink' : 'dim' }) : ''); }
     for (const k in this._a) if (/^[xy]\d/.test(k) && +k.slice(1) < (s.q[0]?.id ?? s.id)) delete this._a[k];

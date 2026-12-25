@@ -25,17 +25,16 @@ K.def('classes', class extends K.Base {
     const C = this.C, ids = Object.keys(C), sub = (id) => (C[id].kind === 'class' ? '' : C[id].kind), step = d.steps?.[this.step], cur = this.hov ?? this.st.sel, on = new Set(cur ? [cur] : [].concat(step?.on || []));
     const size = (id) => ({ w: Math.max(84, this.tw(id, 14, 800), ...C[id].has.map((m) => this.mw(m, 13, 700))) + 26, h: K.cardH(C[id].has.length, sub(id)) });
     const N = Object.fromEntries(ids.map((k) => [k, {}])), g = K.graph(this, ids, this.E, w, size), P = g.P;
-    const run = cur ? [] : K.walk(this, step, (a, b) => { const f = g.E.find((e) => e.a === a && e.b === b), e = f || g.E.find((e) => e.a === b && e.b === a); return { ...K.hop(g, N, e, !f), bare: e.up, z: e.up ? 21 : 12 }; });
+    // the hollow head of "extends" and "implements", at the parent
+    const hollow = (e, c) => {
+      const [x, y] = e.pts[0], a = e.tip[2] + Math.PI, p = (q, z, b = 6.5) => `${K.r(x - Math.cos(a) * b + Math.cos(a + q) * z)},${K.r(y - Math.sin(a) * b + Math.sin(a + q) * z)}`;
+      return `<path d="M${p(0, 0, 0)}L${p(0, 0, 9)}" style="stroke:var(--bg)" stroke-width="6"/><path d="M${p(0, 0)}L${p(2.62, 14)}L${p(-2.62, 14)}Z" style="fill:var(--bg);stroke:${K.col(c)}" stroke-width="${c === 'lit' ? 3.4 : 2.4}" stroke-linejoin="round"/>`;
+    };
+    const run = cur ? [] : K.walk(this, step, (a, b) => { const f = g.E.find((e) => e.a === a && e.b === b), e = f || g.E.find((e) => e.a === b && e.b === a); return { ...K.hop(g, N, e, !f), ...(e.up && { bare: 1, ...(!f && { stop: 17, cap: hollow(e, 'lit') }) }) }; });
     const steps = [].concat(step?.path || []).flatMap((p) => { const l = p.split('>').map((x) => x.trim()); return l.slice(1).map((b, i) => [l[i], b]); });
     const near = (e) => (cur ? e.a === cur || e.b === cur : steps.some(([a, b]) => (e.a === a && e.b === b) || (e.a === b && e.b === a)));
-    const head = (e, c) => {
-      const [x, y] = e.up ? e.pts[0] : e.pts.at(-1), a = e.up ? e.ang + Math.PI : e.ang;
-      if (!e.up) return K.arrow(x, y, a, c);
-      const p = (q, z) => `${K.r(x + Math.cos(a + q) * z)},${K.r(y + Math.sin(a + q) * z)}`;
-      return `<path d="M${p(Math.PI, 1.5)}L${p(2.7, 14)}L${p(-2.7, 14)}Z" style="fill:var(--bg);stroke:${K.col(c)}" stroke-width="2.4" stroke-linejoin="round"/>`;
-    };
     let s = '';
-    for (const e of [...g.E].sort((a, b) => near(a) - near(b))) { const c = near(e) ? 'ink' : 'rest'; s += `<path d="${e.d}" fill="none" style="stroke:${K.col(c)}" stroke-width="2.4"${e.soft ? ` stroke-dasharray="${K.DASH.join(' ')}"` : ''}/>` + head(e, c); }
+    for (const e of [...g.E].sort((a, b) => near(a) - near(b))) { const c = near(e) ? 'ink' : 'rest'; s += e.up ? K.wire({ ...e, tip: null }, c) + hollow(e, c) : K.wire(e, c); }
     s += `<g>${run.map((r) => r[0]).join('')}</g>`;
     for (const e of g.E) if (e.L) s += K.T(e.lx, e.ly, e.L, { a: e.la, z: 13, halo: 1, lh: 16, c: near(e) ? 'ink' : 'dim', w: near(e) ? 700 : 600 });
     const kin = new Set(g.E.filter(near).flatMap((e) => (cur ? [e.a, e.b] : [])));

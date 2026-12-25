@@ -24,10 +24,10 @@ K.def('cells', class extends K.Base {
       const i = st.ptr?.[p];
       if (i == null) continue;
       const r = (row[i] = (row[i] ?? -1) + 1), x = this.a('p' + p, X(i) + cw / 2, K.MOVE), py = y + ch + 29;
-      s += `<g key="p${K.esc(p)}">${r ? '' : K.line(x, py + 8, x, py + 14, 'ink', 2.4) + K.arrow(x, py, -Math.PI / 2)}${K.T(x, py + 22 + r * 17, p, { a: 'middle', w: 700, halo: 1 })}</g>`;
+      s += `<g key="p${K.esc(p)}">${r ? '' : K.wire({ d: `M${K.r(x)},${py + 19}V${py - 4}`, len: 23, tip: [x, py - 4, -Math.PI / 2] }, 'ink')}${K.T(x, py + 28 + r * 17, p, { a: 'middle', w: 700, halo: 1 })}</g>`;
     }
     const most = Math.max(0, ...d.steps.map((q) => { const c = {}; return Math.max(0, ...Object.values(q.ptr || {}).map((i) => (c[i] = (c[i] || 0) + 1))); }));
-    return K.svg(W, y + ch + 26 + (names.length ? 18 + most * 17 : 0), win + s, d.title || 'Cells');
+    return K.svg(W, y + ch + 26 + (names.length ? 24 + most * 17 : 0), win + s, d.title || 'Cells');
   }
 });
 }

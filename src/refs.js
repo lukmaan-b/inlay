@@ -55,14 +55,14 @@ K.def('refs', class extends K.Base {
         Object.assign(a, K.curve([[x, a.y], ...via, [l, ty]]), { tip: [l, ty, 0] });
       } else if (t.c < a.c) Object.assign(a, K.curve([[a.from.x - a.from.w / 2, a.y], [r, ty + 10]]), { tip: [r, ty + 10, Math.PI] });
       else {
-        const x = a.from.x + a.from.w / 2, far = x + 20 + 9 * (bulge++ % 3), up = Math.sign(ty - a.y) || -1, k = Math.min(8, Math.abs(ty - a.y) / 2);
+        const x = a.from.x + a.from.w / 2, far = x + 28 + 9 * (bulge++ % 3), up = Math.sign(ty - a.y) || -1, k = Math.min(8, Math.abs(ty - a.y) / 2);
         Object.assign(a, { d: `M${K.r(x)},${K.r(a.y)}H${K.r(far - k)}q${k},0 ${k},${up * k}V${K.r(ty - up * k)}q0,${up * k} ${-k},${up * k}H${K.r(r)}`, len: 2 * (far - x) + Math.abs(ty - a.y) - 1.7 * k, tip: [r, ty, Math.PI] });
       }
       a.hop = { d: a.d, len: a.len, tip: a.tip, to: box, in: [a.tip[0], a.tip[1]], id: a.to };
     }
     const fresh = L.filter((a) => a.new), t = this.a('r' + this.visit, 1, K.HOP, this.visit ? 0 : 1, true), run = fresh.map((a) => K.trace([a.hop], t)), far = live(S[this.step]);
     let s = K.T(3, 9, 'Variables', { z: 13, c: 'dim' }) + (objs.length ? K.T(vw + 2 + (g.P[objs[0]].x - g.P[objs[0]].w / 2 - vw - 2), 9, 'Objects', { z: 13, c: 'dim' }) : '');
-    for (const a of L) s += `<path d="${a.d}" fill="none" style="stroke:var(--rest)" stroke-width="2.4"/>` + K.arrow(...a.tip, 'rest');
+    for (const a of L) s += K.wire(a, 'rest');
     s += `<g>${run.map((r) => r[0]).join('')}</g>`;
     const mark = (x, y, v) => K.rect(x - 6, y - 10, this.mw(v, 13, 700) + 12, 20, K.tint('orange', 45));
     for (const n of names) if (n in V) {

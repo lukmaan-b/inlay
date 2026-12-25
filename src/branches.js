@@ -1,6 +1,6 @@
 {
 const K = InlayKit;
-const HUES = ['gray', 'orange', 'green', 'purple'];
+const HUES = ['green', 'orange', 'purple', 'gray'];
 const parse = (s) => { const m = String(s).match(/^\s*([^>=^:|]+?)\s*(?:([>=^])\s*([^:|]+?)\s*)?:\s*([^|]*?)\s*(?:\|\s*([\s\S]*))?$/); return m && { a: m[1], op: m[2], b: m[3], label: m[4], text: m[5] || '' }; };
 // Replays the steps into commits { lane, label, from: [parents], step } and where each branch points after each step.
 const play = (steps) => {
@@ -41,13 +41,15 @@ K.def('branches', class extends K.Base {
     const hop = (p, c) => ({ ...link(p, c), id: c, to: K.ovalPts(X(C[c].lane), Y(c), R), in: [X(C[c].lane), Y(c) - R] });
     // a merge runs in from both parents at once
     const runs = !M || !C[now.new[0]].from.length ? [['', K.ring(K.ovalPts(X(C[M ? now.new[0] : now.tip[now.a]].lane), Y(M ? now.new[0] : now.tip[now.a]), R), [0, 0]), { [M ? now.new[0] : now.tip[now.a]]: 1 }]] : M > 1 ? [K.trace(now.new.map((c) => hop(C[c].from[0], c)), t)] : C[now.new[0]].from.map((p) => K.trace([hop(p, now.new[0])], t));
+    // what is still to come is a pale version of its branch's colour
+    const tone = (l, on) => (on ? K.col(hue(l)) : K.tint(hue(l), 26));
     let s = '';
-    [...C.keys()].sort((a, b) => there(a) - there(b)).forEach((c) => C[c].from.forEach((p, k) => { const e = link(p, c), old = gone.has(c); s += `<path d="${e.d}" fill="none" style="stroke:${there(c) && !old ? K.col(hue(k ? C[p].lane : C[c].lane)) : 'var(--line)'}" stroke-width="4"/>`; }));
+    [...C.keys()].sort((a, b) => there(a) - there(b)).forEach((c) => C[c].from.forEach((p, k) => { const e = link(p, c), old = gone.has(c); s += `<path d="${e.d}" fill="none" style="stroke:${old ? 'var(--line)' : tone(k ? C[p].lane : C[c].lane, there(c))}" stroke-width="4"/>`; }));
     s += `<g>${runs.map((r) => r[0]).join('')}</g>`;
     C.forEach((c, i) => {
       const x = X(c.lane), y = Y(i), on = there(i), old = gone.has(i), lit = Math.max(...runs.map((r) => r[2][i] || 0)), tips = lanes.filter((l) => now.tip[l] === i), cw = tips.map((l) => this.tw(l, 13, 700) + 18);
       const most = w - tx - cw.reduce((a, b) => a + b + 6, 0) - 8, L = this.wrap(c.label, Math.max(90, most), 14, 700), mine = now.new.includes(i);
-      s += `<g key="${i}" ${K.btn('g', c.step, c.label, { on: mine })}>` + K.rect(0, y - RH / 2, w, RH, 'transparent') + (old ? `<circle cx="${x}" cy="${y}" r="${R - 1.2}" style="fill:var(--bg);stroke:var(--rest)" stroke-width="2.4" stroke-dasharray="4 3"/>` : `<circle cx="${x}" cy="${y}" r="${R}" style="fill:${on ? K.act(lit, K.col(hue(c.lane))) : 'var(--line)'}"/>`) + K.T(tx, y, L, { w: mine ? 800 : 600, c: on && !old ? 'ink' : 'dim', lh: 17 });
+      s += `<g key="${i}" ${K.btn('g', c.step, c.label, { on: mine })}>` + K.rect(0, y - RH / 2, w, RH, 'transparent') + (old ? `<circle cx="${x}" cy="${y}" r="${R - 1.2}" style="fill:var(--bg);stroke:var(--rest)" stroke-width="2.4" stroke-dasharray="4 3"/>` : `<circle cx="${x}" cy="${y}" r="${R}" style="fill:${K.act(lit, tone(c.lane, on))}"/>`) + K.T(tx, y, L, { w: mine ? 800 : 600, c: on && !old ? 'ink' : 'dim', lh: 17 });
       let cx = tx + Math.max(...L.map((l) => this.tw(l, 14, mine ? 800 : 600))) + 12;
       tips.forEach((l, j) => { s += K.rect(cx, y - 12, cw[j], 24, K.tint(hue(l), 40), { r: 9 }) + K.T(cx + 9, y, l, { z: 13, w: 700 }); cx += cw[j] + 6; });
       s += '</g>';

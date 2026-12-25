@@ -44,10 +44,22 @@ K.T = (x, y, s, o = {}) => {
   const y0 = y - ((L.length - 1) * lh) / 2 + z * 0.35;
   return `<text class="${o.halo ? 'halo' : ''}${o.mono ? ' mono' : ''}" text-anchor="${o.a || 'start'}" font-size="${z}" font-weight="${o.w || 600}" style="fill:${K.col(o.c)}"${o.o != null ? ` opacity="${r1(o.o)}"` : ''}>${L.map((l, i) => `<tspan x="${r1(x)}" y="${r1(y0 + i * lh)}">${esc(plain(l))}</tspan>`).join('')}</text>`;
 };
-K.arrow = (x, y, ang, c = 'ink', z = 10) => {
-  const p = (d, s) => `${r1(x + Math.cos(ang + d) * s)},${r1(y + Math.sin(ang + d) * s)}`;
-  return `<path d="M${r1(x)},${r1(y)}L${p(2.7, z)}L${p(-2.7, z)}Z" style="fill:${K.col(c)}"/>`;
+// An arrowhead for the shape edge at (x, y). It stops 5 px before it, and its corners are round.
+K.arrow = (x, y, ang, c = 'ink') => {
+  const z = c === 'lit' ? 13 : 12, p = (d, s) => `${r1(x + Math.cos(ang) * -6.5 + Math.cos(ang + d) * s)},${r1(y + Math.sin(ang) * -6.5 + Math.sin(ang + d) * s)}`;
+  return `<path d="M${p(0, 0)}L${p(2.62, z)}L${p(-2.62, z)}Z" style="fill:${K.col(c)};stroke:${K.col(c)}" stroke-width="3" stroke-linejoin="round"/>`;
 };
+// Where the line of an arrow ends, measured back from that edge: inside the head
+K.STOP = 13;
+// The dashes that show only a to b (in px) of a path, keeping a dashed line dashed
+K.dash = (a, b, soft) => {
+  let D = [0, a, b - a, 9999];
+  const [on, off] = K.DASH;
+  if (soft) { D = []; let at = 0; for (let s = Math.floor(a / (on + off)) * (on + off); s < b; s += on + off) { const p = Math.max(a, s), q = Math.min(b, s + on); if (q > p) { if (!D.length) D.push(0); D.push(p - at, q - p); at = q; } } D.push(9999); if (D.length % 2) D.push(0); }
+  return D.map(r1).join(' ');
+};
+// An arrow: { d, len, tip: [x, y, angle], soft }. The path runs from edge to edge. Without a tip it is a plain line.
+K.wire = (e, c, w = 2.4) => `<path d="${e.d}" fill="none" style="stroke:${K.col(c)}" stroke-width="${w}"${e.tip || e.soft ? ` stroke-dasharray="${K.dash(0, e.len - (e.tip ? K.STOP : 0), e.soft)}"` : ''}/>` + (e.tip ? K.arrow(...e.tip, c) : '');
 K.line = (x1, y1, x2, y2, c = 'line', w = 1, dash) => `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" style="stroke:${K.col(c)}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
 K.rect = (x, y, w, h, fill, o = {}) => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(Math.max(0, w))}" height="${r1(Math.max(0, h))}" rx="${o.r ?? 4}" style="fill:${fill}${o.s ? `;stroke:${o.s}` : ''}"${o.s ? ` stroke-width="${o.sw || 1.5}"` : ''}${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}${o.o != null ? ` opacity="${r1(o.o)}"` : ''}${o.x || ''}/>`;
 K.svg = (w, h, inner, label = 'Diagram') => `<svg viewBox="0 0 ${r1(w)} ${r1(h)}" width="${r1(w)}" height="${r1(h)}" role="group" aria-label="${esc(plain(label))}">${inner}</svg>`;

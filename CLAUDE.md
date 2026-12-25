@@ -2,7 +2,7 @@
 
 Interactive diagrams as web components, plus the skill that lets Claude use them. This file sets how they look and move. Every component follows it. If a component and this file disagree, the component is wrong.
 
-The style was picked by the user from live options: **Colour 1 (blue and orange), Typography 2 (Nunito), Look D (solid shapes), Movement 3 (leaves a trail), Arrival 2 (pale fill), Speed 2 (400 ms)**. Change the style only when the user asks, and change this file in the same edit.
+The style was picked by the user from live options: **Colour 1 (blue and orange), Typography 2 (Nunito), Look D (solid shapes), Movement 3 (leaves a trail), Arrival 2 (pale fill), Speed 2 (400 ms), Arrows 3 (rounded solid heads)**. Change the style only when the user asks, and change this file in the same edit.
 
 ## What it should feel like
 
@@ -34,7 +34,7 @@ Categories, in this order: `blue #2b62c9`, `orange #d9822b`, `green #2c8a5a`, `p
 - **`--lit` means "active now"** in any diagram with boxes and arrows. Do not also use blue there as a category.
 - Red means failed or wrong. Green means done or right. Orange means weakened, compared or changed.
 - Colour never carries meaning alone. There is always a label, a mark or text as well. Orange next to green is hard for some readers to tell apart, and orange is below 3:1 on white, so both always need labels.
-- A colour with no meaning is `gray`. The exceptions are `layers` and `nest`, where every layer or box gets its own colour in the order above, so that they can be told apart. Inside a `nest` box, the background is a pale version of that box's colour. The headings in `tables` and the lanes in `branches` are coloured for the same reason, without blue, because their lines light up. The queues in `loop`, the threads in `threads` and memo in `renders` do the same. In `classes` the heading colour is the kind: green for a class, orange for abstract, purple for an interface. A selected layer keeps its colour and takes an ink outline.
+- A colour with no meaning is `gray`. The exceptions are `layers` and `nest`, where every layer or box gets its own colour in the order above, so that they can be told apart. Inside a `nest` box, the background is a pale version of that box's colour. The headings in `tables` and the lanes in `branches` are coloured for the same reason, without blue, because their lines light up. In `branches` the first lane, usually main, is green, and commits still to come are a pale version of their lane's colour, not gray. The queues in `loop`, the threads in `threads` and memo in `renders` do the same. In `classes` the heading colour is the kind: green for a class, orange for abstract, purple for an interface. A selected layer keeps its colour and takes an ink outline.
 - Text is `--ink` or `--dim`, or `--bg` on a solid fill, such as a tick on a green chip. Never a category colour, except a symbol in `formula` that is matched to its slider.
 
 ## Type
@@ -52,6 +52,7 @@ Categories, in this order: `blue #2b62c9`, `orange #d9822b`, `green #2c8a5a`, `p
 - Nothing under 13 px. Weights are 600, 700 and 800 only (code is 500), so nothing looks thin beside the solid shapes.
 - Active text goes from `--dim` to `--ink`. Labels in a drawing also go up one weight; lists do not, because the lines would wrap differently. Text never changes size or takes the active colour.
 - Sentence case. No all-caps labels, no letter-spacing, no italics.
+- A label goes beside its arrow, on the outer side, not on top of it. It sits on the line only where there is no room, and then the halo keeps it readable.
 - Text over a line gets a page-coloured halo. Text on a shape or band never does.
 
 ## Shape
@@ -59,7 +60,9 @@ Categories, in this order: `blue #2b62c9`, `orange #d9822b`, `green #2c8a5a`, `p
 - **Shapes are filled and have no outline.** An outline means active. The exceptions are dashed: something external, or an empty slot.
 - Corners: 9 px for boxes, panels and buttons; 4 px for bars, cells in a grid and other data marks; 0 where parts are joined into one bar, and for histogram bins.
 - Lines: 2.4 px for arrows and connectors, 4 px for the lit line and the active outline, 3 px for plotted lines, 1 px for grids.
-- Arrowheads are solid, with straight sides. The exception is the hollow one in `classes` for `extends` and `implements`, which programmers already know. Lines between commits in `branches` have no heads and are 4 px. The tip touches the shape.
+- Arrows are drawn with `K.wire`, never by hand. The head is solid, about 15 px wide, with round corners to match the boxes. It stops 5 px before the shape, so it never merges with an active outline.
+- A curve finishes turning before the head: the last 22 to 24 px are straight. Otherwise the head looks crooked. An arrow that is nearly straight is made straight.
+- The hollow head in `classes` for `extends` and `implements` is the exception to solid, because programmers already know it. Lines between commits in `branches` have no heads and are 4 px.
 - Shapes that touch get a thin page-coloured gap between them.
 - Anything that can be dragged is a solid ink circle or chip. Nothing else is a solid ink circle.
 - Buttons are `--box` with no border. The one main button, and the chosen option in a set, are solid ink.
@@ -80,7 +83,7 @@ Motion shows what changed or which way something goes. If it shows neither, cut 
 2. A lit line runs over it in the direction of travel, then splits and closes around the box. This is **one motion**: no pause or change of speed where the line meets the box.
 3. As the outline closes, the box takes the pale fill.
 4. **The trail stays.** Every arrow and box already passed in this step stays lit, so the end frame shows the whole route.
-   - If the route goes back along an arrow, the old lit line clears and a new one runs the other way, with a head of its own pointing the way it travels. The arrow underneath keeps its own head.
+   - If the route goes back along an arrow, the old lit line clears and a new one runs the other way, with a head of its own pointing the way it travels. If the step went both ways, both heads stay lit. If it only went back, the arrow's own head is at rest.
    - Where only one thing can be current (`states`, `sequence`, `cycle`), the arrows keep the trail but only the current box is lit. `cycle` keeps only the latest move, since after one lap every arrow would be lit.
 5. A dashed arrow is lit as a dashed line.
 

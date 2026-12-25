@@ -37,7 +37,7 @@ K.def('stack', class extends K.Base {
     let s = '', run = ['', '', {}];
     const fit = (v, z, k) => this.fit(v, fw - 28, z, k);
     const line = (i, up) => { const a = y(i) + fh, b = y(i + 1); return up ? { d: `M${K.r(cx)},${K.r(b)}V${K.r(a)}`, tip: [cx, a, -Math.PI / 2], in: [cx, a], to: box(i), id: i } : { d: `M${K.r(cx)},${K.r(a)}V${K.r(b)}`, tip: [cx, b, Math.PI / 2], in: [cx, b], to: box(i + 1), id: i + 1 }; };
-    const wire = (q) => `<path d="${q.d}" fill="none" style="stroke:var(--rest)" stroke-width="2.4"/>` + K.arrow(...q.tip, 'rest');
+    const wire = (q) => K.wire({ ...q, len: gap }, 'rest');
     for (let i = 0; i < top; i++) s += wire(line(i));
     if (gone && F.length) s += wire(line(top, true));
     if (moved && top + (gone ? 1 : 0) > 0) run = K.trace([{ ...line(gone ? top : top - 1, !!gone), len: gap }], t);

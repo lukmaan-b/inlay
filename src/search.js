@@ -89,7 +89,7 @@ K.def('search', class extends K.Base {
     const hops = s.end ? s.route.slice(1).map((n, i) => hop(s.route[i], n)) : s.prev[s.now] ? [hop(s.prev[s.now], s.now)] : [], t = this.a('n' + this.visit, hops.length || 1, (hops.length || 1) * (s.end ? K.DRAW / (hops.length || 1) : K.HOP), this.visit ? 0 : hops.length || 1, true);
     const run = hops.length ? K.trace(hops, t) : ['', s.now ? K.ring(K.outline(N[s.now], g.P[s.now]), [0, 0]) : '', {}];
     let o = '';
-    for (const e of g.E) { const used = s.prev[e.b] === e.a || (s.prev[e.a] === e.b && !e.one); o += `<path d="${e.d}" fill="none" style="stroke:var(--${used ? 'ink' : 'rest'})" stroke-width="2.4"/>` + (e.one ? K.arrow(...e.pts.at(-1), e.ang, used ? 'ink' : 'rest') : ''); }
+    for (const e of g.E) { const used = s.prev[e.b] === e.a || (s.prev[e.a] === e.b && !e.one); o += K.wire(e.one ? e : { ...e, tip: null }, used ? 'ink' : 'rest'); }
     o += `<g>${run[0]}</g>`;
     for (const e of g.E) if (e.L) o += K.T(e.lx, e.ly, e.L, { a: e.la, z: 13, halo: 1, w: 700 });
     for (const n of this.ids) { const p = g.P[n]; o += `<g key="${K.esc(n)}">` + K.rect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h, fill(n), { r: 9 }) + K.T(p.x, p.y + (n in s.dist ? -9 : 0), n, { a: 'middle', w: 700 }) + (n in s.dist ? K.T(p.x, p.y + 10, K.num(s.dist[n]), { a: 'middle', z: 13 }) : '') + '</g>'; }

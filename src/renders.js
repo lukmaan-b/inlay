@@ -28,8 +28,8 @@ K.def('renders', class extends K.Base {
     const list = g.W > w, at = Object.fromEntries(ids.map((k) => [k, {}]));
     if (list) {
       // not enough width: an indented list, one component to a row
-      const deep = (id) => { const e = E.find((q) => q.b === id); return e ? deep(e.a) + 1 : 0; }, bw = Math.max(...N.map((n) => this.tw(n, 14, 800))) + this.tw('state changed', 13) + 34, P = Object.fromEntries(ids.map((id, i) => [id, { x: 2 + deep(id) * 26 + bw / 2, y: 20 + i * 44, w: bw, h: 34 }]));
-      g = { P, W: Math.max(...ids.map((id) => P[id].x)) + bw / 2 + 2, H: ids.length * 44 - 4, E: E.map((e) => { const a = P[e.a], b = P[e.b], x = a.x - bw / 2 + 14, y = a.y + 17, z = b.x - bw / 2; return { ...e, d: `M${x},${y}V${b.y}H${z}`, pts: [[x, y], [z, b.y]], ang: 0, at: { len: b.y - y + z - x } }; }) };
+      const deep = (id) => { const e = E.find((q) => q.b === id); return e ? deep(e.a) + 1 : 0; }, bw = Math.max(...N.map((n) => this.tw(n, 14, 800))) + this.tw('state changed', 13) + 34, P = Object.fromEntries(ids.map((id, i) => [id, { x: 2 + deep(id) * 34 + bw / 2, y: 20 + i * 44, w: bw, h: 34 }]));
+      g = { P, W: Math.max(...ids.map((id) => P[id].x)) + bw / 2 + 2, H: ids.length * 44 - 4, E: E.map((e) => { const a = P[e.a], b = P[e.b], x = a.x - bw / 2 + 14, y = a.y + 17, z = b.x - bw / 2; return { ...e, d: `M${x},${y}V${b.y}H${z}`, pts: [[x, y], [z, b.y]], tip: [z, b.y, 0], len: b.y - y + z - x, at: {} }; }) };
     }
     const M = R ? Math.max(1, ...R.ways.map((q) => q.length)) : 1, key = this.visit, t = this.a('w' + key, M, K.HOP * M, key ? 0 : M, true);
     const run = (R?.ways || []).map((q) => K.trace(q.map(([a, b]) => K.hop(g, at, g.E.find((e) => e.a === a && e.b === b))), Math.min(t, q.length)));

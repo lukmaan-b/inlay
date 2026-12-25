@@ -28,7 +28,7 @@ K.def('loop', class extends K.Base {
     // an item keeps the colour of the queue it came through
     const via = {}; for (const q of all) for (const k of ['promises', 'timers']) for (const v of q[k]) via[v] = k;
     let o = panel('stack', 'Call stack') + panel('promises', 'Promises', 'taken first') + panel('timers', 'Timers', 'taken last') + panel('out', 'Console');
-    for (const k of ['promises', 'timers']) { const l = link(k); o += `<path d="${l.d}" fill="none" style="stroke:var(--rest)" stroke-width="2.4"/>` + K.arrow(...l.tip, 'rest'); }
+    for (const k of ['promises', 'timers']) { const l = link(k); o += K.wire(l, 'rest'); }
     o += `<g>${run.map((r) => r[0]).join('')}</g>`;
     for (const k of KEYS) s[k].forEach((v, i) => { const [x, y, bw, h] = slot(k, i), hue = via[v] ? HUE[via[v]] : 'gray', on = !was[k].includes(v) && this.step > 0; o += `<g key="${k}${i}">` + K.rect(x, y, bw, h, K.tint(hue, on ? 60 : 38), { r: 9 }) + K.T(x + 9, y + h / 2, this.fit(v, bw - 16, 13, on ? 700 : 600), { mono: 1, z: 13, w: on ? 700 : 600 }) + '</g>'; });
     const [ox, oy] = box.out;

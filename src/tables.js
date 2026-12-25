@@ -46,14 +46,14 @@ K.def('tables', class extends K.Base {
       L = link();
     }
     const box = (t) => K.boxPts(P[t].x - P[t].w / 2, P[t].y - P[t].h / 2, P[t].w, P[t].h, 9);
-    const run = cur ? [] : K.walk(this, step, (a, b) => { const q = L.find((r) => r.b === a && r.a === b), r = q || L.find((r) => r.a === a && r.b === b); return { d: r.d, len: r.len, rev: !q, tip: q ? r.tip : [r.x, r.y, r.f > 0 ? Math.PI : 0], to: box(b), in: q ? r.end : [r.x, r.y], id: b }; });
+    const run = cur ? [] : K.walk(this, step, (a, b) => { const q = L.find((r) => r.b === a && r.a === b), r = q || L.find((r) => r.a === a && r.b === b); return { d: r.d, len: r.len, rev: !q, far: !q && r.tip, tip: q ? r.tip : [r.x, r.y, r.f > 0 ? Math.PI : 0], to: box(b), in: q ? r.end : [r.x, r.y], id: b }; });
     const joins = new Set([].concat(step?.path || []).flatMap((p) => p.split('>').map((x) => x.trim()).slice(1).map((b, i) => { const a = p.split('>')[i].trim(); return L.find((r) => (r.a === a && r.b === b) || (r.a === b && r.b === a)).i; })));
     const near = (r) => (cur ? [r.a, r.b, `${r.a}.${r.ca}`, `${r.b}.${r.cb}`].includes(cur) : joins.has(r.i) || (mark.has(`${r.a}.${r.ca}`) && mark.has(`${r.b}.${r.cb}`)));
     const rows = new Set(mark); L.filter(near).forEach((r) => rows.add(`${r.a}.${r.ca}`).add(`${r.b}.${r.cb}`));
     let s = '';
-    for (const r of [...L].sort((a, b) => near(a) - near(b))) { const c = near(r) ? 'ink' : 'rest'; s += `<path d="${r.d}" fill="none" style="stroke:${K.col(c)}" stroke-width="2.4"/>` + K.arrow(...r.tip, c); }
+    for (const r of [...L].sort((a, b) => near(a) - near(b))) { const c = near(r) ? 'ink' : 'rest'; s += K.wire(r, c); }
     s += `<g>${run.map((r) => r[0]).join('')}</g>`;
-    for (const r of L) { const c = near(r) ? 'ink' : 'dim'; s += K.T(r.x + r.f * 5, r.y - 11, 'many', { z: 13, halo: 1, c, a: r.f > 0 ? 'start' : 'end' }) + K.T(r.end[0] + (r.side ? 1 : -r.f) * 5, r.end[1] - 13, 'one', { z: 13, halo: 1, c, a: r.side || r.f < 0 ? 'start' : 'end' }); }
+    for (const r of L) { const c = near(r) ? 'ink' : 'dim'; s += K.T(r.x + r.f * 5, r.y + (r.side ? 11 : -15), 'many', { z: 13, halo: 1, c, a: r.f > 0 ? 'start' : 'end' }) + K.T(r.end[0] + (r.side ? 1 : -r.f) * 5, r.end[1] - 16, 'one', { z: 13, halo: 1, c, a: r.side || r.f < 0 ? 'start' : 'end' }); }
     ids.forEach((id, k) => {
       const act = Math.max(mark.has(id) ? 1 : 0, ...run.map((r) => r[2][id] || 0));
       s += `<g key="${K.esc(id)}" data-hov="${K.esc(id)}" ${K.btn('n', id, `Table ${id}`, { on: this.st.sel === id })}>` + K.card(P[id], { title: id, hue: HUES[k % 4], act, rows: T[id].map((c) => { const n = `${id}.${c.name}`, on = rows.has(n); return [(l, y, r) => `<g data-hov="${K.esc(n)}">` + K.rect(l - 12, y - 11, P[id].w, 22, 'transparent') + K.T(l, y, c.key ? 'PK' : c.to ? 'FK' : '', { z: 13, c: 'dim' }) + K.T(l + 30, y, c.name, { mono: 1, z: 13, w: on || c.key ? 700 : 600 }) + (types && c.type ? K.T(r, y, c.type, { z: 13, a: 'end', c: 'dim' }) : '') + '</g>', on]; }) }) + '</g>';

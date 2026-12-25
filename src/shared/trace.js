@@ -31,14 +31,8 @@ K.ring = (P, [x, y], u = 1) => {
   return `<path class="lit" d="M${l.map((p) => p.map(r1)).join('L')}${u < 1 ? '' : 'Z'}"/>`;
 };
 // The stretch from a to b (in px) of a path, keeping its dashes if it has them.
-K.beam = (d, a, b, soft) => {
-  if (b - a < 0.3) return '';
-  const D = [0, a], [on, off] = K.DASH;
-  if (soft) { D.length = 0; let at = 0; for (let s = Math.floor(a / (on + off)) * (on + off); s < b; s += on + off) { const p = Math.max(a, s), q = Math.min(b, s + on); if (q > p) { if (!D.length) D.push(0); D.push(p - at, q - p); at = q; } } D.push(9999); if (D.length % 2) D.push(0); }
-  else D.push(b - a, 9999);
-  return `<path class="lit" d="${d}" stroke-dasharray="${D.map(r1).join(' ')}"/>`;
-};
-// hops: { d, len, rev, soft, tip: [x, y, angle], to: outline, in: [x, y], id }. t runs from 0 to the number of hops.
+K.beam = (d, a, b, soft) => (b - a < 0.3 ? '' : `<path class="lit" d="${d}" stroke-dasharray="${K.dash(a, b, soft)}"/>`);
+// hops: { d, len, rev, soft, tip: [x, y, angle], to: outline, in: [x, y], id }. Optional: stop, where the line ends; cap, a head of another kind; far, the tip of the arrow's own head when going back. t runs from 0 to the number of hops.
 // `one` keeps only the last box lit. Returns what goes over the lines, what goes over the boxes, and how far each box is filled.
 const around = (P) => P.reduce((n, a, i) => { const b = P[(i + 1) % P.length]; return n + Math.hypot(b[0] - a[0], b[1] - a[1]); }, 0);
 K.trace = (hops, t, one) => {
@@ -46,14 +40,17 @@ K.trace = (hops, t, one) => {
   let on = '', over = '';
   hops.slice(0, at + 1).forEach((h, i) => {
     // the outline closes from both sides, so half of it is the distance left: the line keeps its speed at the box
-    const u = i < at ? 1 : t - i, wrap = around(h.to) / 2, s = u >= 1 ? Infinity : K.ease(u) * (h.len + wrap), end = h.len - (h.tip ? 5 : 0), head = Math.min(end, s);
+    const u = i < at ? 1 : t - i, wrap = around(h.to) / 2, s = u >= 1 ? Infinity : K.ease(u) * (h.len + wrap), end = h.len - (h.tip ? h.stop ?? K.STOP : 0), head = Math.min(end, s);
     // an arrow or box that the route comes back to is cleared before it is drawn again
     const later = (same) => hops.slice(i + 1, at + 1).some(same);
-    if (!later((q) => q.d === h.d)) {
-      // going back along an arrow, the line starts behind its head and gets a head of its own
-      if (h.rev) on += K.beam(h.d, h.len - head, h.len - (h.bare ? 0 : 10), h.soft); else on += K.beam(h.d, 0, head, h.soft);
-      if (h.tip && s >= end) on += K.arrow(...h.tip, 'lit', h.z || 12);
-    }
+    const back = (l) => l.some((q) => q.d === h.d && !q.rev !== !h.rev), used = back(hops.slice(0, i)), there = s >= end && h.tip, again = later((q) => q.d === h.d);
+    // going back along an arrow, the line starts at its head and gets a head of its own, with the same gap before the box
+    if (there && (h.rev || h.bare) && !h.cap) { const [x, y, a] = h.tip; on += `<path d="M${r1(x)},${r1(y)}L${r1(x - Math.cos(a) * 9)},${r1(y - Math.sin(a) * 9)}" style="stroke:var(--bg)" stroke-width="6"/>`; }
+    // a head that points against the only way travelled is at rest
+    if (h.rev && h.far && !h.bare && !used) on += K.arrow(...h.far, 'rest');
+    if (!again) on += h.rev ? K.beam(h.d, h.len - head, h.len - (h.bare ? 0 : used ? K.STOP : K.STOP + 4), h.soft) : K.beam(h.d, used || (h.bare && h.tip) ? K.STOP + 4 : 0, head, h.soft);
+    // a route that went both ways keeps a lit head at each end
+    if (there && (!again || back(hops.slice(i + 1, at + 1)))) on += h.cap || K.arrow(...h.tip, 'lit');
     if (later((q) => one || q.id === h.id)) return;
     over += K.ring(h.to, h.in, s === Infinity ? 1 : clamp((s - h.len) / wrap, 0, 1));
     fill[h.id] = part(u, 0.78, 1);
