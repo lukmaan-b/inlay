@@ -6,7 +6,6 @@
 
 - `gallery/index.html` shows every component live. Open it directly; it needs no server.
 - `skills/inlay/` is the skill. It is self-contained, so it can be copied anywhere.
-- `RESEARCH.md` says which sites the designs come from and what the evidence says.
 
 ## Using the skill
 

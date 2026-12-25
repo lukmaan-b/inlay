@@ -2,7 +2,7 @@
 
 Interactive diagrams as web components, plus the skill that lets Claude use them. This file sets how they look and move. Every component follows it. If a component and this file disagree, the component is wrong.
 
-The style was picked by the user from live options in `design/options.html`: **Colour 1 (blue and orange), Typography 2 (Nunito), Look D (solid shapes), Movement 3 (leaves a trail), Arrival 2 (pale fill), Speed 2 (400 ms)**. Open that page before arguing with a rule here. Change the style only when the user asks, and change this file in the same edit.
+The style was picked by the user from live options: **Colour 1 (blue and orange), Typography 2 (Nunito), Look D (solid shapes), Movement 3 (leaves a trail), Arrival 2 (pale fill), Speed 2 (400 ms)**. Change the style only when the user asks, and change this file in the same edit.
 
 ## What it should feel like
 
