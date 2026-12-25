@@ -2,6 +2,8 @@
 
 39 interactive diagrams as web components, a gallery of them, and a skill so that Claude can use them without reading their code.
 
+**[Try them in the live gallery](https://lukmaan-b.github.io/inlay/)**
+
 - `gallery/index.html` shows every component live. Open it directly; it needs no server.
 - `skills/inlay/` is the skill. It is self-contained, so it can be copied anywhere.
 - `RESEARCH.md` says which sites the designs come from and what the evidence says.
@@ -15,7 +17,9 @@ node skills/inlay/inlay.mjs show flow          # the format, with an example
 node skills/inlay/inlay.mjs inline page.html   # checks the data and adds the scripts to the page
 ```
 
-## Font
+## Licence
+
+The code is under the [MIT licence](LICENSE). The font has its own:
 
 The diagrams embed [Nunito](https://github.com/googlefonts/nunito), cut to fewer characters, under the SIL Open Font License in `skills/inlay/NUNITO-LICENSE.txt`.
 
