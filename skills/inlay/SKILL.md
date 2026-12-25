@@ -1,6 +1,6 @@
 ---
 name: inlay
-description: Interactive diagrams and charts as small HTML web components, written as a tag with JSON inside. Use when an HTML page, document, article or artifact needs a diagram, chart, animation or interactive figure, such as a flow, sequence, state machine, tree, timeline, plot, comparison, stepped algorithm, code walkthrough, call stack, object references, event loop, threads, code diff, database schema, class diagram or Git history, or when the user mentions Inlay or in-* tags.
+description: Interactive diagrams and charts as small HTML web components, written as a tag with JSON inside. Use when an HTML page, document, article or artifact needs a diagram, chart, animation or interactive figure, such as a flow, sequence, state machine, tree, timeline, project plan (Gantt), swimlane, decision tree, feature comparison table, priority quadrant, waterfall chart, annotated command or URL, plot, comparison, stepped algorithm, code walkthrough, call stack, object references, event loop, threads, code diff, database schema, class diagram or Git history, or when the user mentions Inlay or in-* tags.
 ---
 
 # Inlay
@@ -24,6 +24,7 @@ For a site with many pages, `bundle flow plot -o inlay.js` writes one script to 
 - `impact` what else stops when one part fails
 - `sequence` messages between parties, in order
 - `states` what state a thing is in, and which events change it
+- `decide` questions that lead to an answer: troubleshooting, choosing, policies
 - `tree` a hierarchy: folders, categories, an organisation
 - `nest` a system at several levels of detail
 - `sankey` where an amount comes from and where it ends up
@@ -31,6 +32,8 @@ For a site with many pages, `bundle flow plot -o inlay.js` writes one script to 
 
 **Order**
 - `timeline` things that overlap in time: eras, requests, projects
+- `plan` tasks with dates, and what each one waits for
+- `lanes` a process, and who does each step
 - `cells` an algorithm at work on a list
 - `scroll` a picture that changes as the reader scrolls the text
 
@@ -50,12 +53,14 @@ For a site with many pages, `bundle flow plot -o inlay.js` writes one script to 
 **Amounts**
 - `bars` ranked amounts, and how the ranking changes
 - `units` shares of a whole, one dot per person or thing
+- `waterfall` how a starting amount becomes a final one, change by change
 - `heat` one number for every pair of things
 - `histogram` how values are spread, and what counts as typical
 - `plot` how one amount depends on another
 - `split` dividing a fixed total, and what each division leads to
 - `scale` sizes that differ by thousands or millions of times
 - `weigh` a choice between options with several criteria
+- `quadrant` items placed on two scales at once, such as effort and value
 
 **Guessing**
 - `draw` a trend the reader probably has wrong
@@ -64,7 +69,9 @@ For a site with many pages, `bundle flow plot -o inlay.js` writes one script to 
 
 **Looking**
 - `compare` two versions of the same picture
+- `matrix` which options have which features
 - `hotspots` the parts of a picture, a screenshot or a drawing
+- `anatomy` one line of text with each part explained: a command, a web address, a file name
 - `layers` a stack where each level rests on the one below
 
 **In the words**

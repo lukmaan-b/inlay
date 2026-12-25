@@ -53,6 +53,15 @@ for (const [n, h, want] of [
   ['thread value that is not set', '<in-threads>{"shared":{"n":0},"threads":{"A":["n = x"],"B":["n = 1"]}}</in-threads>', 'no value yet'],
   ['memo of nothing', '<in-renders>{"tree":{"App":["A"]},"memo":["B"]}</in-renders>', 'not a component'],
   ['line past the end', '<in-diff>{"before":["a"],"after":["b"],"steps":[{"new":"4","text":"x"}]}</in-diff>', 'points at line 4'],
+  ['answer that leads nowhere', '<in-decide>{"ask":{"a":{"q":"Q?","to":{"Yes":"b","No":"c"}}},"ends":{"b":"B"}}</in-decide>', 'leads to "c"'],
+  ['unknown lane', '<in-lanes>{"lanes":["A","B"],"steps":["C: x"]}</in-lanes>', 'not in "lanes"'],
+  ['one lane, two steps at once', '<in-lanes>{"lanes":["A","B"],"steps":["A: x","+A: y"]}</in-lanes>', 'at the same time'],
+  ['part that is not in the text', '<in-anatomy>{"text":"ls -l","parts":[["-a","All"]]}</in-anatomy>', 'not in the text'],
+  ['task that waits for nothing', '<in-plan>{"tasks":[["a",2,"b"]]}</in-plan>', 'not listed above'],
+  ['date that is not a date', '<in-plan>{"start":"1 March","tasks":[["a",2]]}</in-plan>', 'must be a date'],
+  ['item off the scale', '<in-quadrant>{"x":["l","h"],"y":["l","h"],"corners":["a","b","c","d"],"items":{"i":[120,5]}}</in-quadrant>', 'from 0 to 100'],
+  ['row with a missing value', '<in-matrix>{"options":["A","B"],"rows":{"r":[true]}}</in-matrix>', 'needs 2 values'],
+  ['waterfall without a start', '<in-waterfall>{"bars":[["a"]]}</in-waterfall>', 'starting amount'],
   ['loop in a sankey', '<in-sankey>{"flows":["a>b: 1","b>a: 1"]}</in-sankey>', 'loop'],
 ]) { r = run('check', file(h)); ok(n, r[0] && r[1].includes(want), r[1]); }
 for (const x of refs) ok('short reference: ' + x.slice(0, 12), x.length < 2600, x.length);
