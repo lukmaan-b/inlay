@@ -1,0 +1,17 @@
+{
+  "name": "inlay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Small interactive diagrams as web components, with a gallery and a skill",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "dev": "node scripts/build.mjs --serve"
+  },
+  "devDependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "subset-font": "^2.10.0"
+  }
+}

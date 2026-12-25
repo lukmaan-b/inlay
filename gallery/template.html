@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inlay diagrams</title>
+<meta name="claude:search" content="Gallery of 39 interactive diagram and chart web components with live examples and copyable markup">
+<style>
+/*FONT*/
+:root{--bg:#fff;--ink:#20242b;--dim:#5c6370;--line:#dbdfe7;--soft:#f4f5f8;--box:#e9ecf0}
+[data-theme=dark]{--bg:#16181c;--ink:#e9ecef;--dim:#a9b0ba;--line:#2f353f;--soft:#1e2127;--box:#262a32;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:10}
+.top .wrap{display:flex;align-items:center;gap:6px 20px;min-height:54px;flex-wrap:wrap;padding-block:8px}
+.top a{text-decoration:none;font-size:15px;white-space:nowrap}.top a:hover{text-decoration:underline;text-underline-offset:4px}
+.top .gr{display:flex;gap:4px 18px;flex-wrap:wrap;flex:1}
+.top b{font-size:18px;font-weight:800}
+.sw{display:flex;background:var(--box);border-radius:9px}
+button{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:var(--box);border:0;border-radius:9px;padding:6px 14px;min-height:36px;cursor:pointer}
+button:hover{background:var(--line)}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid #2b62c9;outline-offset:2px}
+header{padding:44px 0 8px}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.1;margin:0;font-weight:800;text-wrap:balance}
+header p{max-width:40em;margin:14px 0 0;font-size:18px;color:var(--dim)}
+.dir h2{font-size:20px;margin:36px 0 12px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{border-radius:9px;text-decoration:none;display:flex;flex-direction:column;overflow:hidden;background:var(--soft)}
+.card:hover{background:var(--box)}
+.th{height:168px;overflow:hidden;position:relative;background:var(--bg);border:2px solid var(--soft);border-radius:9px 9px 0 0}
+.th>div{position:absolute;left:14px;top:14px;width:560px;transform-origin:0 0;pointer-events:none}
+.th>div>*{margin:0!important}
+.card span{padding:10px 14px 12px;font-size:14px;line-height:1.4;color:var(--dim)}.card span b{color:var(--ink);font-size:16px;display:block;font-weight:800}
+.sec{margin-top:72px}.sec>h2{font-size:28px;margin:0;font-weight:800;}
+article{border-top:1px solid var(--line);margin-top:28px;padding:28px 0 20px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px 44px}
+.live{min-width:0}.live>*{margin:0!important}
+body.phone .live{max-width:343px}
+aside h3{font-size:22px;margin:0;font-weight:800}aside p{margin:4px 0 0}
+aside dl{margin:14px 0;font-size:14px;line-height:1.45}aside dt{color:var(--dim);margin-top:9px}aside dd{margin:0}
+.src{grid-column:1/-1}
+.src label{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim);margin-bottom:6px;gap:12px}
+textarea{width:100%;height:210px;border:0;border-radius:9px;background:var(--soft);color:var(--ink);font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:12px 14px;resize:vertical;white-space:pre;overflow:auto;tab-size:1}
+.src ul{margin:8px 0 0;padding:0 0 0 18px;font-size:14px;color:var(--dim)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--soft);padding:.1em .3em;border-radius:3px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:24px 0 60px;color:var(--dim);font-size:14px}
+in-scroll{--in-top:56px}
+@media(max-width:900px){article{grid-template-columns:minmax(0,1fr)}aside{order:-1}aside dl{margin:8px 0 0}}
+@media(max-width:560px){.wrap{padding:0 16px}.top{position:static}.top .gr{order:3;flex:1 0 100%}[aria-label=Width]{display:none}html{scroll-padding-top:8px}in-scroll{--in-top:0px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.th{height:110px}.card span{font-size:13px;padding:8px 10px}}
+</style>
+<script>/*INLAY*/</script>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a href="#top"><b>Inlay</b></a><div class="gr" id="nav"></div>
+<div class="sw" role="group" aria-label="Width"><button data-w="" aria-pressed="true">Full width</button><button data-w="phone" aria-pressed="false">Phone width</button></div>
+<div class="sw" role="group" aria-label="Theme"><button data-t="light" aria-pressed="true">Light</button><button data-t="dark" aria-pressed="false">Dark</button></div></div></nav>
+<main class="wrap" id="top">
+<header><h1 id="h1"></h1><p id="lead"></p></header>
+<div class="dir" id="dir"></div>
+<div id="all"></div>
+<footer id="foot"></footer>
+</main>
+<script>
+/*DATA*/;
+const $ = (s, r = document) => r.querySelector(s), esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), md = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const groups = [...new Set(DOCS.map((d) => d.group))], slug = (g) => 'g-' + g.toLowerCase().replace(/\W+/g, '-');
+$('#h1').textContent = `${DOCS.length} diagrams you can paste into a page`;
+$('#lead').textContent = 'Each one is an HTML tag with a little JSON inside. Everything below is live: use it, or edit its markup and watch it change.';
+$('#nav').innerHTML = groups.map((g) => `<a href="#${slug(g)}">${g}</a>`).join('');
+$('#dir').innerHTML = groups.map((g) => `<h2>${g}</h2><div class="grid">${DOCS.filter((d) => d.group === g).map((d) => `<a class="card" href="#${d.name}"><div class="th" aria-hidden="true" inert><div data-th="${d.name}"></div></div><span><b>${d.title}</b>${d.shows[0].toUpperCase() + d.shows.slice(1)}</span></a>`).join('')}</div>`).join('');
+$('#all').innerHTML = groups.map((g) => `<section class="sec"><h2 id="${slug(g)}">${g}</h2>${DOCS.filter((d) => d.group === g).map((d) => `<article id="${d.name}"><div class="live"></div><aside><h3>${d.title}</h3><p>Shows ${d.shows}.</p><dl><dt>The reader</dt><dd>${d.reader}</dd><dt>Modelled on</dt><dd>${d.after}</dd><dt>Script size alone</dt><dd>${d.kb} KB, core included</dd></dl></aside><div class="src"><label for="t-${d.name}"><span>Markup, editable</span><button data-copy="${d.name}">Copy</button></label><textarea id="t-${d.name}" spellcheck="false">${esc(d.html)}</textarea><ul>${d.notes.split('\n').filter(Boolean).map((n) => `<li>${md(n.replace(/^- /, ''))}</li>`).join('')}</ul></div></article>`).join('')}</section>`).join('');
+$('#foot').textContent = `All ${DOCS.length} components together are ${SIZES.all} KB, or ${SIZES.gz} KB compressed. A page only needs the ones it uses. Nothing is loaded from the network.`;
+for (const t of document.querySelectorAll('textarea')) t.style.height = Math.min(320, t.scrollHeight + 4) + 'px';
+const live = (n) => $(`#${n} .live`);
+for (const d of DOCS) {
+  live(d.name).innerHTML = d.html;
+  const t = $(`[data-th=${d.name}]`);
+  t.innerHTML = d.html;
+  t.firstElementChild.setAttribute('bare', '');
+  if (d.name === 'scroll') t.innerHTML = t.querySelector('[slot=stage]').outerHTML.replace(' slot="stage"', ' bare');
+  if (t.querySelector('[step]') == null && ['flow', 'sequence', 'code', 'cells', 'stack', 'branches', 'refs', 'loop', 'search'].includes(d.name)) t.firstElementChild.setAttribute('step', { code: 3, branches: 5, refs: 4, loop: 5, search: 24 }[d.name] || 2);
+}
+// fit each miniature to its frame
+const fit = () => { for (const t of document.querySelectorAll('[data-th]')) { const f = t.parentElement, k = Math.min((f.clientWidth - 28) / 560, Math.max(0.24, (f.clientHeight - 28) / t.offsetHeight)); t.style.transform = `translateX(${(f.clientWidth - 28 - 560 * k) / 2}px) scale(${k})`; } };
+new ResizeObserver(fit).observe($('#dir'));
+for (const t of document.querySelectorAll('[data-th]')) new ResizeObserver(fit).observe(t);
+const timers = {};
+document.addEventListener('input', (e) => { const n = e.target.id?.startsWith('t-') && e.target.id.slice(2); if (n) { clearTimeout(timers[n]); timers[n] = setTimeout(() => { live(n).innerHTML = e.target.value; }, 250); } });
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.copy) { const t = $('#t-' + b.dataset.copy); try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand('copy'); } b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1400); }
+  if (b.dataset.t || b.dataset.w != null) { for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); if (b.dataset.t) document.documentElement.dataset.theme = b.dataset.t; else document.body.classList.toggle('phone', b.dataset.w === 'phone'); }
+});
+</script>
+</body>
+</html>

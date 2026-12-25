@@ -1,0 +1,53 @@
+// Checks every documented example, and that broken data is reported.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+const root = path.resolve(import.meta.dirname, '..'), cli = path.join(root, 'skills/inlay/inlay.mjs'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'inlay-'));
+const run = (...a) => { try { return [0, execFileSync('node', [cli, ...a], { encoding: 'utf8', stdio: 'pipe' })]; } catch (e) { return [1, e.stderr]; } };
+let bad = 0;
+const ok = (n, c, x = '') => { if (!c) { bad++; console.log('FAIL', n, x); } };
+const file = (s) => { const f = path.join(tmp, 'p.html'); fs.writeFileSync(f, s); return f; };
+const refs = fs.readdirSync(path.join(root, 'skills/inlay/ref')).map((f) => fs.readFileSync(path.join(root, 'skills/inlay/ref', f), 'utf8'));
+const all = refs.map((r) => r.match(/```html\n([\s\S]*?)\n```/)[1]).join('\n');
+let f = file(`<!doctype html><html><head><title>x</title></head><body>${all}</body></html>`), r = run('inline', f);
+ok('every example is valid', !r[0], r[1]);
+const once = fs.readFileSync(f, 'utf8');
+run('inline', f);
+ok('inline twice gives the same file', once === fs.readFileSync(f, 'utf8'));
+{ const shared = [...fs.readFileSync('src/graph.js', 'utf8').matchAll(/^K\.(\w+) =/gm)].map((m) => m[1]), c = JSON.parse(fs.readFileSync('skills/inlay/dist/catalog.json', 'utf8')), miss = Object.keys(c).filter((n) => !c[n].graph && new RegExp(`\\bK\\.(${shared.join('|')})\\(`).test(fs.readFileSync(`src/${n}.js`, 'utf8'))); ok(`the graph code is included where it is used (${shared.length} helpers)`, shared.length > 5 && !miss.length, miss.join()); }
+for (const [what, text, full] of [['plain text', 'Cost × 2 – “ok” → £5', 0], ['an accent', 'Café', 1], ['an escaped accent', 'Caf\\u00e9', 1], ['an accent as an entity', 'Caf&eacute;', 1]]) { const g = file(`<in-flow>{"nodes":{"a":"${text}","b":"B"},"edges":["a>b"]}</in-flow>`); run('inline', g); const t = fs.readFileSync(g, 'utf8'); ok(`${what} gets the ${full ? 'full' : 'small'} font`, t.includes(fs.readFileSync('skills/inlay/dist/font' + (full ? '-full' : '') + '.js', 'utf8').trim())); }
+f = file('<p>x</p><in-text>{"text":"{a}","vars":{"a":{"value":1,"min":0,"max":2}}}</in-text>'); r = run('inline', f);
+ok('a page without <head>', !r[0] && fs.readFileSync(f, 'utf8').includes('<p>x</p><style data-inlay>'), r[1]);
+ok('only what is used', !/K\.graph|in-flow/.test(fs.readFileSync(f, 'utf8')));
+ok('tags shown as code are ignored', run('check', file('<pre>&lt;in-x&gt;<in-nope></pre><!-- <in-flow> -->'))[1].includes('0 component'));
+for (const [n, h, want] of [
+  ['unknown tag', '<in-nope>{}</in-nope>', 'not a component'],
+  ['broken JSON', '<in-bars>{"values":{"a":1,}}</in-bars>', 'cannot be read'],
+  ['unknown node', '<in-flow>{"nodes":{"a":"A"},"edges":["a>b"]}</in-flow>', '"b" is used'],
+  ['path without an edge', '<in-flow>{"nodes":{"a":"A","b":"B","c":"C"},"edges":["a>b"],"steps":[{"path":"a>c"}]}</in-flow>', 'not an edge'],
+  ['raw <', '<in-code>{"code":"a<b","steps":[]}</in-code>', 'application/json'],
+  ['bad expression', '<in-plot>{"x":{"min":0,"max":1},"lines":[{"label":"l","expr":"x*q"}]}</in-plot>', '"q"'],
+  ['totals differ', '<in-units>{"views":{"a":{"x":3},"b":{"x":4}}}</in-units>', 'same total'],
+  ['missing key', '<in-guess>{"min":1,"max":3}</in-guess>', '"answer" is missing'],
+  ['unknown colour', '<in-bars>{"values":{"a":1},"colors":{"a":"teal"}}</in-bars>', 'not a colour'],
+  ['unknown kind', '<in-flow>{"nodes":{"a":{"label":"A","kind":"databse"}},"edges":[]}</in-flow>', 'not a kind'],
+  ['misspelt key', '<in-bars>{"tittle":"x","values":{"a":1}}</in-bars>', 'unknown key "tittle"'],
+  ['misspelt key in a step', '<in-flow>{"nodes":{"a":"A"},"edges":[],"steps":[{"txt":"x"}]}</in-flow>', 'in step 1'],
+  ['return without a call', '<in-stack>{"steps":[{"return":1}]}</in-stack>', 'no call is open'],
+  ['reference to nothing', '<in-tables>{"tables":{"a":["b_id > b.id"]}}</in-tables>', 'does not exist'],
+  ['unknown class', '<in-classes>{"classes":{"A":[]},"links":["A>B: extends"]}</in-classes>', '"B" is used'],
+  ['branch from nowhere', '<in-branches>{"steps":["main: a","dev: b"]}</in-branches>', '"dev" is new'],
+  ['merge of an unknown branch', '<in-branches>{"steps":["main: a","dev>main: b"]}</in-branches>', 'no commits yet'],
+  ['reference to no object', '<in-refs>{"steps":[{"vars":{"a":"@x"}}]}</in-refs>', 'no object "x"'],
+  ['queue that is not a list', '<in-loop>{"steps":[{"stack":"main"}]}</in-loop>', 'must be a list'],
+  ['grid without an end', '<in-search>{"grid":["S.."]}</in-search>', 'exactly one E'],
+  ['thread value that is not set', '<in-threads>{"shared":{"n":0},"threads":{"A":["n = x"],"B":["n = 1"]}}</in-threads>', 'no value yet'],
+  ['memo of nothing', '<in-renders>{"tree":{"App":["A"]},"memo":["B"]}</in-renders>', 'not a component'],
+  ['line past the end', '<in-diff>{"before":["a"],"after":["b"],"steps":[{"new":"4","text":"x"}]}</in-diff>', 'points at line 4'],
+  ['loop in a sankey', '<in-sankey>{"flows":["a>b: 1","b>a: 1"]}</in-sankey>', 'loop'],
+]) { r = run('check', file(h)); ok(n, r[0] && r[1].includes(want), r[1]); }
+for (const x of refs) ok('short reference: ' + x.slice(0, 12), x.length < 2600, x.length);
+fs.rmSync(tmp, { recursive: true });
+console.log(bad ? `${bad} failed` : 'All checks passed');
+process.exit(bad ? 1 : 0);
