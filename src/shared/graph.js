@@ -164,14 +164,6 @@ K.nodeSize = (el, nodes) => (id, slim) => {
 K.nodes = (d) => Object.fromEntries(Object.entries(d.nodes).map(([k, v]) => [k, typeof v === 'string' ? { label: v } : { label: k, ...v }]));
 // Text given for nodes is always listed in full; pointing at a node marks its line.
 K.nodeList = (N, cur) => { const l = Object.entries(N).filter(([, n]) => n.text); return l.length ? `<ul class="dl">${l.map(([k, n]) => `<li class="${k === cur ? 'on' : ''}"><b>${K.esc(K.plain(n.label))}.</b> ${K.rich(n.text)}</li>`).join('')}</ul>` : ''; };
-// A box with a coloured heading and rows under it, for tables and classes. rows: [html drawn at (left, middle, right), marked]
-K.cardTop = (sub) => (sub ? 46 : 32);
-K.cardH = (n, sub) => K.cardTop(sub) + (n ? n * 22 + 12 : 8);
-K.cardY = (p, i, sub) => p.y - p.h / 2 + K.cardTop(sub) + 6 + (i + 0.5) * 22;
-K.card = (p, { title, sub, hue, rows, act = 0 }) => {
-  const l = p.x - p.w / 2, t = p.y - p.h / 2, r = l + p.w, hh = K.cardTop(sub);
-  return K.rect(l, t, p.w, p.h, K.act(act), { r: 9 }) + `<path d="M${l},${t + hh}V${t + 9}a9,9 0 0 1 9,-9H${r - 9}a9,9 0 0 1 9,9V${t + hh}Z" style="fill:${K.tint(hue, 45)}"/>` + (sub ? K.T(l + 12, t + 14, sub, { z: 13 }) : '') + K.T(l + 12, t + (sub ? 31 : 16), title, { w: 800 }) + rows.map(([draw, on], i) => { const y = K.cardY(p, i, sub); return (on ? K.rect(l + 5, y - 11, p.w - 10, 22, 'color-mix(in srgb,var(--lit) 34%,var(--bg))') : '') + draw(l + 12, y, r - 12); }).join('');
-};
 // "path" in a step, such as "a>b>c". `ok(a, b)` says whether two are joined.
 K.pathErr = (steps, ids, ok) => {
   for (const s of steps || []) for (const p of [].concat(s.path || [])) {
@@ -186,15 +178,5 @@ K.pathLen = (step) => Math.max(0, ...[].concat(step?.path || []).map((p) => p.sp
 K.walk = (el, step, hop) => {
   const M = K.pathLen(step), t = M && el.a('p' + el.visit, M, K.HOP * M, el.visit ? 0 : M, true);
   return [].concat(step?.path || []).map((p) => p.split('>').map((x) => x.trim())).filter((l) => l.length > 1).map((l) => K.trace(l.slice(1).map((b, i) => hop(l[i], b)), Math.min(t, l.length - 1)));
-};
-// A path through points, level at both ends, and its length
-K.curve = (p) => {
-  let d = `M${p[0].map(K.r)}`, len = 0;
-  for (let j = 1; j < p.length; j++) {
-    const [a, b] = [p[j - 1], p[j]], m = (a[0] + b[0]) / 2;
-    d += `C${[m, a[1], m, b[1], ...b].map(K.r)}`;
-    for (let i = 1, q = a; i <= 16; i++) { const t = i / 16, u = 1 - t, n = [u ** 3 * a[0] + 3 * u * t * m + t ** 3 * b[0], (u ** 3 + 3 * u * u * t) * a[1] + (t ** 3 + 3 * u * t * t) * b[1]]; len += Math.hypot(n[0] - q[0], n[1] - q[1]); q = n; }
-  }
-  return { d, len };
 };
 }

@@ -28,7 +28,7 @@
     async heat() { slide('heat', 0, 5000); await wait(60); ok('heat cut', /\(4 of 20\)/.test(txt('heat')), txt('heat').slice(-60)); click('heat', '[data-arg="3,4"]'); await wait(60); ok('heat cell', /8% a year, 40 years: £21,725/.test(txt('heat'))); },
     async histogram() { click('histogram', '[data-arg="0.95"]'); await wait(400); ok('histogram p95', /95% at or below/.test(txt('histogram')), txt('histogram')); await drag('histogram', '.knob', -200, 0); ok('histogram drag', !/95% at or below/.test(txt('histogram'))); },
     async plot() { await drag('plot', '.knob', -500, 0); ok('plot drag', /Years 0:/.test(txt('plot')), txt('plot').slice(-120)); slide('plot', 0, 9); await wait(60); ok('plot ghost', /Dashed/.test(txt('plot'))); },
-    async split() { await drag('split', '.knob', 64, 0); ok('split drag', /Sleep 10 h/.test(txt('split').replace(/\u00a0/g, ' ')), txt('split')); await drag('split', '.knob', 5000, 0); ok('split stops at neighbour', /Work 0 h/.test(txt('split').replace(/\u00a0/g, ' ')), txt('split')); },
+    async split() { await drag('split', '.knob', S('split').querySelector('svg').clientWidth / 12, 0); ok('split drag', /Sleep 10 h/.test(txt('split').replace(/\u00a0/g, ' ')), txt('split')); await drag('split', '.knob', 5000, 0); ok('split stops at neighbour', /Work 0 h/.test(txt('split').replace(/\u00a0/g, ' ')), txt('split')); },
     async scale() { click('scale', '[data-arg="3"]'); await wait(900); ok('scale fit', /Neptune is 29 times Sun/.test(txt('scale')), txt('scale').slice(0, 400)); },
     async weigh() { slide('weigh', 0, 10); slide('weigh', 1, 0); await wait(500); ok('weigh', /Coach is first/.test(txt('weigh')), txt('weigh').slice(-200)); },
     async draw() { await drag('draw', '.knob:last-of-type', 0, -80); ok('draw end point', /Show the real line/.test(txt('draw'))); click('draw', '[data-act=show]'); await wait(1300); ok('draw answer', /you drew .*The real figure is 72%/.test(txt('draw')), txt('draw').slice(-200)); },
@@ -51,7 +51,7 @@
     async diff() { ok('diff counts', /3 removed, 4 added/.test(txt('diff'))); click('diff', '[data-arg=after]'); await wait(60); ok('diff after', S('diff').querySelectorAll('pre div').length === 5); click('diff', '[data-act=_next]'); await wait(60); ok('diff step', S('diff').querySelectorAll('pre .o').length === 2); },
     async queue() { q('queue').scrollIntoView({ block: 'center', behavior: 'instant' }); await wait(300); q('queue').vis = true; click('queue', '[data-act=go]'); await wait(2500); ok('queue runs', q('queue').st.t > 1 && q('queue').st.id > 0, JSON.stringify([q('queue').st.t, document.hidden, q('queue').vis])); click('queue', '[data-act=go]'); await wait(80); const t = q('queue').st.t; await wait(200); ok('queue pauses', q('queue').st.t === t); },
   };
-  for (const n in T) { q(n).scrollIntoView({ block: 'center' }); await wait(40); try { await T[n](); } catch (e) { out.push(`FAIL ${n} threw ${e.message}`); } }
+  for (const n in T) if (document.getElementById(n)) { q(n).scrollIntoView({ block: 'center' }); await wait(40); try { await T[n](); } catch (e) { out.push(`FAIL ${n} threw ${e.message}`); } }
   for (const e of document.querySelectorAll('.live>*')) if (e.shadowRoot.querySelector('.err')) out.push('FAIL error box in ' + e.localName);
   ok('no broken numbers in any drawing', !broken.size, [...broken].join(', '));
   return out.filter((l) => l.startsWith('FAIL')).join('\n') + `\n${out.filter((l) => l.startsWith('ok')).length} ok of ${out.length}`;

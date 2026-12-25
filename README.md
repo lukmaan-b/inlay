@@ -4,8 +4,9 @@
 
 **[Try them in the live gallery](https://lukmaan-b.github.io/inlay/)**
 
-- `gallery/index.html` shows every component live. Open it directly; it needs no server.
-- `skills/inlay/` is the skill. It is self-contained, so it can be copied anywhere.
+- `skills/inlay/` is the skill, and the only folder you install. It needs nothing else from this repo.
+- `site/` is the demo website. It is not part of the skill.
+- Everything else is for building and testing the two.
 
 ## Using the skill
 
@@ -26,15 +27,15 @@ The diagrams embed [Nunito](https://github.com/googlefonts/nunito), cut to fewer
 
 | File | What it is |
 | --- | --- |
-| `src/core.js` | Rendering, theming, steps, dragging, keyboard, text and number formatting |
-| `src/graph.js` | Layout for flow, impact, states, tables and classes |
+| `src/shared/core.js` | What every diagram needs: rendering, theming, steps, text |
+| `src/shared/<part>.js` | What only some need: movement along arrows, graph layout, cards, dragging, sliders, formulas, lines of code, amounts, edges written as text. The build works out which diagram uses which, and a page gets only those |
 | `src/<name>.js` | One component each |
 | `docs/<name>.md` | Its example and notes. The gallery, the skill and the checks all use this one file |
 
 ```
 npm install
 npm run dev      # http://localhost:5240, rebuilds on each reload
-npm run build    # writes skills/inlay/dist, skills/inlay/ref, the list in SKILL.md, and the gallery
+npm run build    # writes skills/inlay/dist, skills/inlay/ref, the list in SKILL.md, and site/index.html
 npm run check    # every example is valid, and broken data gives a clear message
 ```
 

@@ -15,11 +15,19 @@ ok('every example is valid', !r[0], r[1]);
 const once = fs.readFileSync(f, 'utf8');
 run('inline', f);
 ok('inline twice gives the same file', once === fs.readFileSync(f, 'utf8'));
-{ const shared = [...fs.readFileSync('src/graph.js', 'utf8').matchAll(/^K\.(\w+) =/gm)].map((m) => m[1]), c = JSON.parse(fs.readFileSync('skills/inlay/dist/catalog.json', 'utf8')), miss = Object.keys(c).filter((n) => !c[n].graph && new RegExp(`\\bK\\.(${shared.join('|')})\\(`).test(fs.readFileSync(`src/${n}.js`, 'utf8'))); ok(`the graph code is included where it is used (${shared.length} helpers)`, shared.length > 5 && !miss.length, miss.join()); }
+{ // each diagram gets every shared part it uses: all K.names in its script must be defined there
+  const c = JSON.parse(fs.readFileSync('skills/inlay/dist/catalog.json', 'utf8')), rd = (f) => fs.readFileSync(f, 'utf8'), miss = [];
+  for (const n of Object.keys(c)) {
+    const src = ['core', ...(c[n].parts?.split(' ') || [])].map((p) => rd(`src/shared/${p}.js`)).join('\n') + rd(`src/${n}.js`), has = new Set([...src.matchAll(/K\.(\w+) =(?!=)/g)].map((m) => m[1]));
+    for (const [, k] of src.matchAll(/\bK\.(\w+)/g)) if (k !== 'defs' && !has.has(k)) miss.push(`${n}: K.${k}`);
+    for (const [re, k] of [[/data-(drag|track)=/, 'knob'], [/data-bind=/, 'slider'], [/this\.fit\(/, 'pre'], [/class="lit"/, 'trace']]) if (re.test(src) && !has.has(k)) miss.push(`${n}: ${k}`);
+  }
+  ok('each diagram gets the shared parts it uses', !miss.length, [...new Set(miss)].join(', '));
+}
 for (const [what, text, full] of [['plain text', 'Cost × 2 – “ok” → £5', 0], ['an accent', 'Café', 1], ['an escaped accent', 'Caf\\u00e9', 1], ['an accent as an entity', 'Caf&eacute;', 1]]) { const g = file(`<in-flow>{"nodes":{"a":"${text}","b":"B"},"edges":["a>b"]}</in-flow>`); run('inline', g); const t = fs.readFileSync(g, 'utf8'); ok(`${what} gets the ${full ? 'full' : 'small'} font`, t.includes(fs.readFileSync('skills/inlay/dist/font' + (full ? '-full' : '') + '.js', 'utf8').trim())); }
 f = file('<p>x</p><in-text>{"text":"{a}","vars":{"a":{"value":1,"min":0,"max":2}}}</in-text>'); r = run('inline', f);
 ok('a page without <head>', !r[0] && fs.readFileSync(f, 'utf8').includes('<p>x</p><style data-inlay>'), r[1]);
-ok('only what is used', !/K\.graph|in-flow/.test(fs.readFileSync(f, 'utf8')));
+ok('only what is used', !/\.graph=|\.trace=|in-flow/.test(fs.readFileSync(f, 'utf8')));
 ok('tags shown as code are ignored', run('check', file('<pre>&lt;in-x&gt;<in-nope></pre><!-- <in-flow> -->'))[1].includes('0 component'));
 for (const [n, h, want] of [
   ['unknown tag', '<in-nope>{}</in-nope>', 'not a component'],

@@ -22,8 +22,10 @@ const fontFor = (h) => {
   const other = [...s].some((c) => c > '\x7f' && c < '\u2190' && !SMALL.includes(c));
   return other || /&[a-z]+(acute|grave|circ|uml|tilde|cedil|ring|slash|caron|lig);/i.test(s) ? 'font-full' : 'font';
 };
+// the optional parts of the shared code, in the order they load; the catalogue says which diagram needs which
+const ORDER = ['expr', 'edge', 'data', 'lines', 'drag', 'slider', 'trace', 'card', 'graph'];
 function bundle(list, font) {
-  const p = [...(font ? [font] : []), 'core', ...(list.some((n) => cat[n].graph) ? ['graph'] : []), ...list];
+  const p = [...(font ? [font] : []), 'shared/core', ...ORDER.filter((p) => list.some((n) => cat[n].parts?.split(' ').includes(p))).map((p) => 'shared/' + p), ...list];
   return p.map((n) => read(`dist/${n}.js`).trim()).join('\n');
 }
 // Blank out places where a tag is only being shown or is not markup, keeping positions.

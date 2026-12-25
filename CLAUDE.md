@@ -15,7 +15,7 @@ Three tests for any change:
 
 ## Colour
 
-Use the tokens in `src/core.js`. Never write a hex value in a component.
+Use the tokens in `src/shared/core.js`. Never write a hex value in a component.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -117,7 +117,8 @@ Plain and literal, for any reader. No metaphors. Any topic, not only software. I
 
 ## Working here
 
-- `docs/<name>.md` is the source for each component's format, example and gallery text. `skills/inlay/ref`, `dist`, the list in `SKILL.md` and `gallery/index.html` are generated, so never edit them.
+- `docs/<name>.md` is the source for each component's format, example and gallery text. `skills/inlay/ref`, `dist`, the list in `SKILL.md` and `site/index.html` are generated, so never edit them.
 - `npm run build`, then `npm run check`. With `npm run dev`, run `scripts/drive.js` in the gallery at `localhost:5240`.
+- `src/shared/core.js` goes into every page, so only put something there if most diagrams use it. Otherwise put it in a part next to it. The build finds the parts a component needs from the `K.` names it uses; a new part has to be added to `PARTS` in `build.mjs` and `ORDER` in `inlay.mjs`.
 - Then look at it: light and dark, 780 px and 343 px wide, and frozen in the middle of a movement. Passing checks does not mean it looks right.
 - Keep `SKILL.md` short. It is loaded into context each time the skill is used. Style rules belong here, not there.

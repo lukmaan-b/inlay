@@ -4,6 +4,19 @@ K.def('queue', class extends K.Base {
   static need = ['arrive', 'workers', 'each'];
   static check(d) { for (const k of ['arrive', 'workers', 'each']) if (!(d[k] > 0)) return `"${k}" must be a number above 0.`; if (d.workers > 12) return 'At most 12 workers.'; }
   static hint = 'Press Start, then change the sliders while it runs.';
+  // Runs `tick(dt)` every frame while this.running and on screen.
+  run(on) {
+    this.running = on;
+    let last;
+    const f = (t) => {
+      if (!this.running || !this.isConnected) return;
+      if (this.vis !== false) { this.tick(Math.min(0.05, (t - (last ?? t)) / 1000)); this._draw(); }
+      last = t;
+      K.later(f);
+    };
+    if (on) K.later(f);
+    this.redraw();
+  }
   init(d) {
     this.running = false;
     this.st = { a: d.arrive, w: d.workers, e: d.each, t: 0, next: 0.4, q: [], busy: Array(12).fill(null), done: 0, lost: 0, wait: 0, hist: [0], hx: 0, fly: [], id: 0 };

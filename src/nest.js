@@ -1,5 +1,7 @@
 {
 const K = InlayKit;
+// the shared curve, for CSS
+const CURVE = `linear(${Array.from({ length: 21 }, (_, i) => +K.ease(i / 20).toFixed(3))})`;
 K.def('nest', class extends K.Base {
   static keys = 'text color';
   static need = ['label', 'kids'];
@@ -26,7 +28,7 @@ K.def('nest', class extends K.Base {
     if (!this.z) return;
     const [x, y, a, b] = this.z;
     this.z = null;
-    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) this.$.querySelector('.box').animate([{ transform: `translate(${x}px,${y}px) scale(${a},${b})`, transformOrigin: '0 0', opacity: 1 }, { transform: 'none', transformOrigin: '0 0', opacity: 1 }], { duration: K.MOVE, easing: K.CURVE });
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) this.$.querySelector('.box').animate([{ transform: `translate(${x}px,${y}px) scale(${a},${b})`, transformOrigin: '0 0', opacity: 1 }, { transform: 'none', transformOrigin: '0 0', opacity: 1 }], { duration: K.MOVE, easing: CURVE });
   }
   view(d) {
     const ch = this.chain(), n = ch.at(-1), hue = (k, i) => K.col(k.color || K.NAMES[i % 5]), c = (k, i) => ` style="--c:${hue(k, i)}"`, in0 = this.st.path.at(-1);
