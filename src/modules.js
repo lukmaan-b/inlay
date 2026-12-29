@@ -58,8 +58,8 @@ const parse = (d) => {
 // What is open at the start: "start", else the symbol that is used most
 const first = (d, T) => (d.start ? [].concat(d.start) : d.steps?.length ? [].concat(d.steps.find((s) => s.on)?.on || []).slice(0, 1) : [Object.values(T.syms).sort((a, b) => b.by.length - a.by.length)[0].id]);
 // Which symbols show in full, which uses are drawn, and how many steps each module is from the first ones.
-// A module stays in the place it got first, so that nothing jumps across when something else is opened.
-const grow = (T, from, open) => {
+// `was` are the columns so far: a module keeps its column for as long as it is shown, so that nothing jumps across.
+const grow = (T, from, open, was = {}) => {
   const show = new Set(from), depth = {}, calls = [], done = new Set();
   for (const k of from) depth[T.syms[k].m] = 0;
   for (let more = true; more; ) {
@@ -70,9 +70,12 @@ const grow = (T, from, open) => {
       done.add(k);
       show.add(k);
       more = true;
-      for (const u of f.by) { calls.push(u); show.add(u.a.id); depth[u.a.m] ??= depth[f.m] + 1; }
+      for (const u of f.by) { calls.push(u); show.add(u.a.id); depth[u.a.m] ??= was[u.a.m] ?? depth[f.m] + 1; }
     }
   }
+  // no empty columns
+  const cols = [...new Set(Object.values(depth))].sort((a, b) => a - b);
+  for (const m in depth) depth[m] = cols.indexOf(depth[m]);
   return { show, depth, calls };
 };
 K.def('modules', class extends K.Base {
@@ -94,6 +97,7 @@ K.def('modules', class extends K.Base {
     this.st.all = new Set();
     this.st.last = this.first.at(-1);
     this.old = this._k = null;
+    this.cols = {};
     if (d.steps?.length) this.onstep(0);
   }
   onstep(i) {
@@ -169,7 +173,8 @@ K.def('modules', class extends K.Base {
     if (this._k === key) return this._g;
     if (this._w && this._w !== w) this.old = null;
     this._k = key; this._w = w;
-    const { mods } = this.T, t = grow(this.T, this.first, s.open), slim = w < 520, cols = Math.max(...Object.values(t.depth)) + 1, own = SIDE * 2 + IN * 2 + PAD * 2;
+    const { mods } = this.T, t = grow(this.T, this.first, s.open, this.cols), slim = w < 520, cols = Math.max(...Object.values(t.depth)) + 1, own = SIDE * 2 + IN * 2 + PAD * 2;
+    this.cols = t.depth;
     // a column is as wide as its code needs. If that is too much for the page, the widest ones give way first.
     const need = Array.from({ length: cols }, (_, c) => Math.max(SLIM, ...Object.keys(t.depth).filter((m) => t.depth[m] === c).flatMap((m) => [this.tw(mods[m].name, 14, 800) + own, this.tw(mods[m].p, 14, 800) + own, ...this.box(mods[m], t, WIDE - SIDE * 2).rows.flatMap((r) => r.lines.map((l) => this.mw(l.map((x) => x[0]).join(''), 13, 700) + own + 1))])));
     let cap = WIDE;
@@ -197,7 +202,10 @@ K.def('modules', class extends K.Base {
     }
     const h = Math.max(...tall), W = slim ? wide[0] : wide.reduce((a, n) => a + n) + (cols - 1) * GAP;
     if (!slim) { for (const m in P) P[m].y += (h - tall[t.depth[m]]) / 2; for (const r of R) r.y += (h - tall[r.c.c]) / 2; }
-    const E = t.calls.map((u) => { const a = B[u.a.m], b = B[u.f.m], r = a.rows.find((q) => q.f === u.a), v = b.rows.find((z) => z.f === u.f); return { a: u.a.m, b: u.f.m, pa: r.y + 5 + LINE * (r.at.get(u) + 1.5) - a.h / 2, pb: v.y + 5 + LINE * 1.5 - b.h / 2, key: u.f.id, u }; });
+    // The side depends only on the columns, so that a click elsewhere never moves a line to the other side.
+    // One column: all lines to a module on one side. More columns: on from the caller to the right, and round the right side within a column.
+    const sides = (a, b) => { const x = t.depth[a], y = t.depth[b]; return slim ? { fa: y % 2 ? 0 : 2, fb: y % 2 ? 0 : 2 } : { fa: x < y ? 2 : 0, fb: x > y ? 2 : 0 }; };
+    const E = t.calls.map((u) => { const a = B[u.a.m], b = B[u.f.m], r = a.rows.find((q) => q.f === u.a), v = b.rows.find((z) => z.f === u.f); return { a: u.a.m, b: u.f.m, pa: r.y + 5 + LINE * (r.at.get(u) + 1.5) - a.h / 2, pb: v.y + 5 + LINE * 1.5 - b.h / 2, key: u.f.id, u, ...sides(u.a.m, u.f.m) }; });
     const g = K.regions(this, areas, E, Math.max(w, W + 36), B, { w: W, h, P, R });
     for (const m in g.P) { const p = g.P[m]; Object.assign(p, B[m], { l: p.x - p.w / 2, t: p.y - p.h / 2 }); }
     g.A = areas.map((a, i) => ({ ...a, x: R[i].x - R[i].w / 2 + g.P[a.kids[0]].x - P[a.kids[0]].x, y: R[i].y - R[i].h / 2 + g.P[a.kids[0]].y - P[a.kids[0]].y, w: R[i].w, h: R[i].h }));
@@ -216,9 +224,9 @@ K.def('modules', class extends K.Base {
     const mix = (a, b) => a + (b - a) * k, was = (m) => o.P[m], f = this.T.syms[this.st.last], n = f && was(f.m) && g.P[f.m], far = n ? [was(f.m).l - n.l, was(f.m).t - n.t] : [0, 0];
     const P = Object.fromEntries(Object.entries(g.P).map(([m, p]) => { const q = was(m) || { l: p.l + far[0], t: p.t + far[1], h: p.h }; return [m, { ...p, l: mix(q.l, p.l), t: mix(q.t, p.t), h: mix(q.h, p.h), w: mix(q.w ?? p.w, p.w) }]; }));
     const A = g.A.map((a) => { const q = o.A.find((z) => z.id === a.id && z.kids.some((m) => a.kids.includes(m))) || { ...a, x: a.x + far[0], y: a.y + far[1] }; return { ...a, x: mix(q.x, a.x), y: mix(q.y, a.y), h: mix(q.h, a.h), w: mix(q.w, a.w) }; });
-    // a line keeps its new shape and both its ends stay on their symbols while those move
+    // a line keeps its new shape and both its ends stay on their symbols while those move, or on the edge of a module that is still too small to show them
     const E = g.E.map((e) => {
-      const off = (m, x) => { const a = P[m], b = g.P[m]; return [a.l - b.l + (x > b.l + b.w / 2 ? a.w - b.w : 0), a.t - b.t]; }, p = off(e.a, e.pts[0][0]), q = off(e.b, e.pts.at(-1)[0]);
+      const off = (m, [x, y]) => { const a = P[m], b = g.P[m]; return [a.l - b.l + (x > b.l + b.w / 2 ? a.w - b.w : 0), Math.min(a.t - b.t, a.t + a.h - 10 - y)]; }, p = off(e.a, e.pts[0]), q = off(e.b, e.pts.at(-1));
       const S = Array.from({ length: 61 }, (_, i) => { const v = e.at(i / 60), s = K.clamp((i / 60 - 0.15) / 0.7, 0, 1); return [0, 1].map((j) => v[j] + p[j] + (q[j] - p[j]) * s); });
       return { ...e, ...this.line(S), pts: S, d: 'M' + S.map((v) => v.map(K.r)).join('L'), tip: [...S.at(-1), e.tip[2]] };
     });

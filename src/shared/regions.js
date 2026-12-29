@@ -7,6 +7,7 @@ const uniq = (l) => [...new Set(l.map((v) => Math.round(v * 10) / 10))].sort((a,
 const inside = (r, x, y, m = 0) => x > r.l - m && x < r.r + m && y > r.t - m && y < r.b + m;
 // areas: [{ id, name, hue, kids: [box id or area] }] or box ids, sizes: { box id: { w, h } }
 // A line may join one row of a box to one row of another: `pa` and `pb` are how far those rows are below the middle. Lines with the same `key` may share a path.
+// `fa` and `fb` fix the side such a line leaves and arrives on: 0 is right, 2 is left.
 // `put` gives places that are already decided: { w, h, P: { box id: middle and size }, R: [{ c: area, middle and size }] }
 K.regions = (el, areas, E, w, sizes, put) => {
   const root = { kids: areas }, home = {};
@@ -115,12 +116,12 @@ K.regions = (el, areas, E, w, sizes, put) => {
     return { sa: first.s, sb: last.s, pts: tidy([first.p, ...pts, last.p]) };
   };
   const tidy = (l) => l.filter((p, i) => !i || Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) > 0.2).filter((p, i, m) => !i || i === m.length - 1 || Math.abs((p[0] - m[i - 1][0]) * (m[i + 1][1] - p[1]) - (p[1] - m[i - 1][1]) * (m[i + 1][0] - p[0])) > 0.5);
-  const four = (n, o, d) => (o != null ? [0, 2].map((s) => { const p = port(n, s, o); return { s, p, at: out(p, s, d) }; }) : sides4(n));
+  const four = (n, o, d, f) => (o != null ? (f == null ? [0, 2] : [f]).map((s) => { const p = port(n, s, o); return { s, p, at: out(p, s, d) }; }) : sides4(n));
   const sides4 = (n) => SIDES.map((_, s) => { const p = port(n, s, s === 3 ? Math.max(0, clear(n)) : 0); return { s, p, at: out(p, s) }; });
   const keep = (r, key) => { for (let i = 1; i < r.pts.length; i++) lines.push([...r.pts[i - 1], ...r.pts[i], key]); };
   // first every line finds the sides it wants, then the lines that share a side are spread along it
   const way = {}, sides = {};
-  for (const e of real) { const r = find(e, four(e.a, e.pa, 14), four(e.b, e.pb)); if (r) keep(r, e.key); way[e.i ??= E.indexOf(e)] = r || { sa: 0, sb: 2 }; }
+  for (const e of real) { const r = find(e, four(e.a, e.pa, 14, e.fa), four(e.b, e.pb, STUB, e.fb)); if (r) keep(r, e.key); way[e.i ??= E.indexOf(e)] = r || { sa: 0, sb: 2 }; }
   for (const e of real) { const r = way[e.i]; if (e.pa != null) continue; for (const [n, s, o] of [[e.a, r.sa, 'a'], [e.b, r.sb, 'b']]) { const m = P[o === 'a' ? e.b : e.a]; (sides[n + '|' + s] ||= []).push({ e, o, n, s, v: s % 2 ? m.x : m.y }); } }
   for (const k in sides) { const l = sides[k].sort((a, b) => a.v - b.v), p = P[l[0].n], up = l[0].s % 2, gap = l.length > 1 ? Math.min(up ? 32 : 22, ((up ? p.w : p.h) * 0.62) / (l.length - 1)) : 0; l.forEach((q, i) => { const mid = (i - (l.length - 1) / 2) * gap, least = q.s === 3 ? clear(q.n) : -1e3; way[q.e.i]['o' + q.o] = least > -p.w && -((l.length - 1) / 2) * gap < least ? Math.min(p.w / 2 - 10, least + i * Math.min(gap, 16)) : mid; way[q.e.i]['n' + q.o] = l.length; }); }
   for (const e of real) {

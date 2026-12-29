@@ -23,7 +23,7 @@
 "tables":{"shows":"database tables, their columns and which column refers to which","group":"Code","bytes":4658,"keys":"tables","parts":"trace card graph"},
 "classes":{"shows":"classes, what each one has, and how they relate","group":"Code","bytes":88,"keys":"classes links","parts":"edge trace card graph uml"},
 "packages":{"shows":"classes inside their modules and packages, and which links cross those boundaries","group":"Code","bytes":2199,"keys":"classes links packages","parts":"edge trace card graph uml regions"},
-"modules":{"shows":"a function's signature and everything that uses it, growing outwards through modules and packages","group":"Code","bytes":12564,"keys":"packages slice start uses","parts":"trace graph regions"},
+"modules":{"shows":"a function's signature and everything that uses it, growing outwards through modules and packages","group":"Code","bytes":12859,"keys":"packages slice start uses","parts":"trace graph regions"},
 "branches":{"shows":"commits, branches, merges and rebases in Git","group":"Code","bytes":3682,"keys":"","parts":"trace"},
 "diff":{"shows":"what changed between two versions of some code, and why","group":"Code","bytes":3001,"keys":"after before","parts":"lines"},
 "bars":{"shows":"ranked amounts, and how the ranking changes","group":"Amounts","bytes":2000,"keys":"colors mark series sort unit values","parts":"data"},
