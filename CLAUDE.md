@@ -34,7 +34,7 @@ Categories, in this order: `blue #2b62c9`, `orange #d9822b`, `green #2c8a5a`, `p
 - **`--lit` means "active now"** in any diagram with boxes and arrows. Do not also use blue there as a category.
 - Red means failed or wrong. Green means done or right. Orange means weakened, compared or changed.
 - Colour never carries meaning alone. There is always a label, a mark or text as well. Orange next to green is hard for some readers to tell apart, and orange is below 3:1 on white, so both always need labels.
-- A colour with no meaning is `gray`. The exceptions are `layers` and `nest`, where every layer or box gets its own colour in the order above, so that they can be told apart. Inside a `nest` box, the background is a pale version of that box's colour. The headings in `tables` and the lanes in `branches` are coloured for the same reason, without blue, because their lines light up. In `branches` the first lane, usually main, is green, and commits still to come are a pale version of their lane's colour, not gray. The people in `lanes`, the corners of `quadrant`, the options in `matrix`, the parts in `anatomy`, the questions (purple) and ends (green) in `decide`, the queues in `loop`, the threads in `threads` and memo in `renders` do the same. In `classes` the heading colour is the kind: green for a class, orange for abstract, purple for an interface. A selected layer keeps its colour and takes an ink outline.
+- A colour with no meaning is `gray`. The exceptions are `layers` and `nest`, where every layer or box gets its own colour in the order above, so that they can be told apart. Inside a `nest` box, the background is a pale version of that box's colour. The headings in `tables` and the lanes in `branches` are coloured for the same reason, without blue, because their lines light up. In `branches` the first lane, usually main, is green, and commits still to come are a pale version of their lane's colour, not gray. The people in `lanes`, the corners of `quadrant`, the options in `matrix`, the parts in `anatomy`, the questions (purple) and ends (green) in `decide`, the queues in `loop`, the threads in `threads` and memo in `renders` do the same. In `classes` the heading colour is the kind: green for a class, orange for abstract, purple for an interface. In `packages` each package has its own pale colour, and its modules a stronger shade of the same one, with white class boxes so they stand out. In `modules` a symbol has the colour of its package. It reads as code: the signature, and inside it the calls that are drawn, never a sentence or a list of parameters and values. The other symbols of a module are small gray names, because they are not in use in the drawing. An area that is pointed at takes only the outline and keeps its colour. A selected layer keeps its colour and takes an ink outline.
 - Text is `--ink` or `--dim`, or `--bg` on a solid fill, such as a tick on a green chip. Never a category colour, except a symbol in `formula` that is matched to its slider.
 
 ## Type
@@ -61,7 +61,7 @@ Categories, in this order: `blue #2b62c9`, `orange #d9822b`, `green #2c8a5a`, `p
 - Corners: 9 px for boxes, panels and buttons; 4 px for bars, cells in a grid and other data marks; 0 where parts are joined into one bar, and for histogram bins.
 - Lines: 2.4 px for arrows and connectors, 4 px for the lit line and the active outline, 3 px for plotted lines, 1 px for grids.
 - Arrows are drawn with `K.wire`, never by hand. The head is solid, about 15 px wide, with round corners to match the boxes. It stops 5 px before the shape, so it never merges with an active outline.
-- A curve finishes turning before the head: the last 22 to 24 px are straight. Otherwise the head looks crooked. An arrow that is nearly straight is made straight.
+- A curve finishes turning before the head: the last 22 to 24 px are straight. Otherwise the head looks crooked. An arrow that is nearly straight is made straight. In `packages` a line that has to go round a box turns at right angles with corners of up to 18 px, and never passes behind a box or a heading.
 - The hollow head in `classes` for `extends` and `implements` is the exception to solid, because programmers already know it. Lines between commits in `branches` have no heads and are 4 px.
 - Shapes that touch get a thin page-coloured gap between them.
 - Anything that can be dragged is a solid ink circle or chip. Nothing else is a solid ink circle.
@@ -108,11 +108,11 @@ Motion shows what changed or which way something goes. If it shows neither, cut 
 - A dot, ball or packet travelling along a line
 - An arrow that is removed so that it can be drawn again
 - Fading in, sliding up, scaling up or bouncing for effect
-- Thin grey outlines around boxes, or cards inside cards
+- Thin grey outlines around boxes, or cards inside cards (`packages` and `modules` are the exceptions, since the nesting is their subject)
 - Neon or saturated colour on black
 - A second accent colour for "active"
 - Emoji or icons used as decoration
-- Explanations that are only visible after a click
+- Explanations that are only visible after a click. In `modules` the reader builds the drawing by clicking symbols, so one symbol is open at the start, and every symbol in full says how many references it has
 
 ## Words in examples
 

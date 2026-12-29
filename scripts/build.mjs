@@ -9,7 +9,7 @@ const root = path.resolve(import.meta.dirname, '..'), P = (...a) => path.join(ro
 const rd = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 
 // The optional parts of the shared code, in the order they load
-export const PARTS = ['expr', 'edge', 'data', 'lines', 'drag', 'slider', 'trace', 'card', 'graph'];
+export const PARTS = ['expr', 'edge', 'data', 'lines', 'drag', 'slider', 'trace', 'card', 'graph', 'uml', 'regions'];
 // Returns a function that lists the parts some code needs: the ones whose K.names or markup it uses, and what those need in turn
 export function parts() {
   const src = Object.fromEntries(PARTS.map((p) => [p, rd(P('src/shared', p + '.js'))])), extra = { drag: '|data-(drag|track)=', slider: '|data-bind=', lines: '|this\\.fit\\(' };

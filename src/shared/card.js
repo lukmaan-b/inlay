@@ -3,11 +3,11 @@ if (!InlayKit.card) {
 const K = InlayKit;
 // A box with a coloured heading and rows under it, for tables and classes. rows: [html drawn at (left, middle, right), marked]
 K.cardTop = (sub) => (sub ? 46 : 32);
-K.cardH = (n, sub) => K.cardTop(sub) + (n ? n * 22 + 12 : 8);
+K.cardH = (n, sub) => K.cardTop(sub) + (n ? n * 22 + 12 : 0);
 K.cardY = (p, i, sub) => p.y - p.h / 2 + K.cardTop(sub) + 6 + (i + 0.5) * 22;
-K.card = (p, { title, sub, hue, rows, act = 0 }) => {
+K.card = (p, { title, sub, hue, rows, act = 0, base }) => {
   const l = p.x - p.w / 2, t = p.y - p.h / 2, r = l + p.w, hh = K.cardTop(sub);
-  return K.rect(l, t, p.w, p.h, K.act(act), { r: 9 }) + `<path d="M${l},${t + hh}V${t + 9}a9,9 0 0 1 9,-9H${r - 9}a9,9 0 0 1 9,9V${t + hh}Z" style="fill:${K.tint(hue, 45)}"/>` + (sub ? K.T(l + 12, t + 14, sub, { z: 13 }) : '') + K.T(l + 12, t + (sub ? 31 : 16), title, { w: 800 }) + rows.map(([draw, on], i) => { const y = K.cardY(p, i, sub); return (on ? K.rect(l + 5, y - 11, p.w - 10, 22, 'color-mix(in srgb,var(--lit) 34%,var(--bg))') : '') + draw(l + 12, y, r - 12); }).join('');
+  return K.rect(l, t, p.w, p.h, K.act(act, base || undefined), { r: 9 }) + `<path d="M${l},${t + hh - (rows.length ? 0 : 9)}V${t + 9}a9,9 0 0 1 9,-9H${r - 9}a9,9 0 0 1 9,9${rows.length ? `V${t + hh}` : `V${t + hh - 9}a9,9 0 0 1 -9,9H${l + 9}a9,9 0 0 1 -9,-9`}Z" style="fill:${K.tint(hue, 45)}"/>` + (sub ? K.T(l + 12, t + 14, sub, { z: 13 }) : '') + K.T(l + 12, t + (sub ? 31 : 16), title, { w: 800 }) + rows.map(([draw, on], i) => { const y = K.cardY(p, i, sub); return (on ? K.rect(l + 5, y - 11, p.w - 10, 22, 'color-mix(in srgb,var(--lit) 34%,var(--bg))') : '') + draw(l + 12, y, r - 12); }).join('');
 };
 // A path through points, level at both ends, and its length
 K.curve = (p) => {

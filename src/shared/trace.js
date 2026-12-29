@@ -45,7 +45,7 @@ K.trace = (hops, t, one) => {
     const later = (same) => hops.slice(i + 1, at + 1).some(same);
     const back = (l) => l.some((q) => q.d === h.d && !q.rev !== !h.rev), used = back(hops.slice(0, i)), there = s >= end && h.tip, again = later((q) => q.d === h.d);
     // going back along an arrow, the line starts at its head and gets a head of its own, with the same gap before the box
-    if (there && (h.rev || h.bare) && !h.cap) { const [x, y, a] = h.tip; on += `<path d="M${r1(x)},${r1(y)}L${r1(x - Math.cos(a) * 9)},${r1(y - Math.sin(a) * 9)}" style="stroke:var(--bg)" stroke-width="6"/>`; }
+    if (there && (h.rev || h.bare) && !h.cap) { const [x, y, a] = h.tip; on += `<path d="M${r1(x)},${r1(y)}L${r1(x - Math.cos(a) * 9)},${r1(y - Math.sin(a) * 9)}" style="stroke:${h.under || 'var(--bg)'}" stroke-width="6"/>`; }
     // a head that points against the only way travelled is at rest
     if (h.rev && h.far && !h.bare && !used) on += K.arrow(...h.far, 'rest');
     if (!again) on += h.rev ? K.beam(h.d, h.len - head, h.len - (h.bare ? 0 : used ? K.STOP : K.STOP + 4), h.soft) : K.beam(h.d, used || (h.bare && h.tip) ? K.STOP + 4 : 0, head, h.soft);

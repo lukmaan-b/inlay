@@ -23,7 +23,7 @@ const fontFor = (h) => {
   return other || /&[a-z]+(acute|grave|circ|uml|tilde|cedil|ring|slash|caron|lig);/i.test(s) ? 'font-full' : 'font';
 };
 // the optional parts of the shared code, in the order they load; the catalogue says which diagram needs which
-const ORDER = ['expr', 'edge', 'data', 'lines', 'drag', 'slider', 'trace', 'card', 'graph'];
+const ORDER = ['expr', 'edge', 'data', 'lines', 'drag', 'slider', 'trace', 'card', 'graph', 'uml', 'regions'];
 function bundle(list, font) {
   const p = [...(font ? [font] : []), 'shared/core', ...ORDER.filter((p) => list.some((n) => cat[n].parts?.split(' ').includes(p))).map((p) => 'shared/' + p), ...list];
   return p.map((n) => read(`dist/${n}.js`).trim()).join('\n');

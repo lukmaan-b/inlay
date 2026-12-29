@@ -1,7 +1,16 @@
 // Layered graph layout shared by in-flow, in-impact and in-states.
 if (!InlayKit.graph) {
 const K = InlayKit;
-K.graph = (el, ids, edges, w, size) => {
+// Where a line through points is, from 0 to 1 of its length
+const at = (K.along = (pts) => {
+  const len = [0];
+  for (let i = 1; i < pts.length; i++) len[i] = len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  const f = (t) => { const L = t * len.at(-1); let i = 1; while (i < len.length - 1 && len[i] < L) i++; const k = (L - len[i - 1]) / (len[i] - len[i - 1] || 1); return [0, 1].map((m) => pts[i - 1][m] + (pts[i][m] - pts[i - 1][m]) * k); };
+  f.len = len.at(-1);
+  return f;
+});
+// `bare` gives only the places, without lines
+K.graph = (el, ids, edges, w, size, bare) => {
   // Break cycles, rank by longest path, then add a dummy per rank a long edge crosses.
   const E = edges.map((e, i) => ({ ...e, i })), real = E.filter((e) => e.a !== e.b);
   const seen = {}, back = new Set();
@@ -84,6 +93,7 @@ K.graph = (el, ids, edges, w, size) => {
   const { P, lab, vert } = g;
   for (const n in P) P[n].x += dx;
   g.W = Math.max(g.W + dx * 2, g.W);
+  if (bare) return g;
 
   // Spread the ends of edges along the side they arrive at.
   const ports = {};
@@ -146,13 +156,6 @@ K.graph = (el, ids, edges, w, size) => {
     Object.assign(r, { lx: K.clamp(x, l.w / 2, Math.max(RW - l.w / 2, l.w / 2)), ly: y, la: 'middle', L: l.L });
   }
   return { P, E: out, W: RW, H: g.H, vert };
-  function at(pts) {
-    const len = [0];
-    for (let i = 1; i < pts.length; i++) len[i] = len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    const f = (t) => { const L = t * len.at(-1); let i = 1; while (i < len.length - 1 && len[i] < L) i++; const k = (L - len[i - 1]) / (len[i] - len[i - 1] || 1); return [0, 1].map((m) => pts[i - 1][m] + (pts[i][m] - pts[i - 1][m]) * k); };
-    f.len = len.at(-1);
-    return f;
-  }
 };
 // A labelled box. kind: store, queue, person, external
 K.node = (id, n, p, o = {}) => {

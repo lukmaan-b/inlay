@@ -1,6 +1,6 @@
 # Inlay
 
-46 interactive diagrams as web components, a gallery of them, and a skill so that Claude can use them without reading their code.
+48 interactive diagrams as web components, a gallery of them, and a skill so that Claude can use them without reading their code.
 
 **[Try them in the live gallery](https://lukmaan-b.github.io/inlay/)**
 

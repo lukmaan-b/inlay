@@ -47,6 +47,8 @@ For a site with many pages, `bundle flow plot -o inlay.js` writes one script to 
 - `renders` which UI components render again when one changes
 - `tables` database tables, their columns and which column refers to which
 - `classes` classes, what each one has, and how they relate
+- `packages` classes inside their modules and packages, and which links cross those boundaries
+- `modules` a function's signature and everything that uses it, growing outwards through modules and packages
 - `branches` commits, branches, merges and rebases in Git
 - `diff` what changed between two versions of some code, and why
 
